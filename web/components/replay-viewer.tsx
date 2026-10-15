@@ -1,5 +1,8 @@
 "use client";
 
+import stage from "@/components/arena/arena-stage.module.css";
+import { HeadOverlay } from "@/components/arena/head-overlay";
+import { currentBoardTheme, onBoardThemeChange } from "@/lib/arena/board-theme";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Swatch } from "@/components/swatch";
 import { engineClient } from "@/lib/engine-client";
@@ -60,6 +63,7 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
   const [speed, setSpeed] = useState(1);
   const [phase, setPhase] = useState<Phase>("url" in source ? { kind: "fetching" } : { kind: "loading-engine" });
   const [names, setNames] = useState(() => seatNames(null, expected));
+  const [board, setBoard] = useState<{ width: number; height: number; heads: ReturnType<typeof headsAt> } | null>(null);
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -75,20 +79,20 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
     paintCells(imageRef.current.data, cellsRef.current, tableRef.current);
     ctx.putImageData(imageRef.current, 0, 0);
     ctx.fillStyle = THEMES[themeRef.current].head;
-    for (const head of headsAt(store, frameRef.current)) if (head) ctx.fillRect(head[1] - 1, head[0] - 1, 3, 3);
+    const heads = headsAt(store, frameRef.current);
+    for (const head of heads) if (head) ctx.fillRect(head[1] - 1, head[0] - 1, 3, 3);
+    setBoard({ width: store.width, height: store.height, heads });
   }, []);
 
-  // Light or dark board, following the system setting live.
+  // Light or dark board, following the site theme live.
   useEffect(() => {
-    const dark = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      themeRef.current = dark.matches ? "dark" : "light";
-      tableRef.current = buildColorTable(themeRef.current);
+    const apply = (theme: Theme) => {
+      themeRef.current = theme;
+      tableRef.current = buildColorTable(theme);
       draw();
     };
-    apply();
-    dark.addEventListener("change", apply);
-    return () => dark.removeEventListener("change", apply);
+    apply(currentBoardTheme());
+    return onBoardThemeChange(apply);
   }, [draw]);
 
   // Fetch (match page) or take the bytes (drop page), then run the engine.
@@ -246,14 +250,19 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
     <div className="replay">
       {!failedBeforeStart && (
         <div className="board">
-          <canvas
-            ref={canvasRef}
-            width={120}
-            height={120}
-            hidden={!ready}
-            role="img"
-            aria-label="Replay of this match: five players' territories in the arena"
-          />
+          <div className={stage.stage}>
+            <canvas
+              ref={canvasRef}
+              width={120}
+              height={120}
+              hidden={!ready}
+              role="img"
+              aria-label="Replay of this match: five players' territories in the arena"
+            />
+            {ready && board && (
+              <HeadOverlay width={board.width} height={board.height} heads={board.heads} names={names} still={!playing} />
+            )}
+          </div>
           {!ready && <div className="replay-empty" />}
         </div>
       )}
