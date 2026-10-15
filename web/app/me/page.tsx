@@ -1,3 +1,4 @@
+import { ContactOrganisers, ISSUES_URL } from "@/components/contact-organisers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,24 +14,29 @@ import { botHref } from "@/features/ladder/links";
 import { getMyBot, getMySubmissions, getSeason, type MySubmission } from "@/features/ladder/queries";
 import { loadArenaStatus } from "@/lib/server/arena-status";
 import { loadCheckProgress } from "@/features/upload/check-progress";
+import { fixHints, replacedBy } from "@/features/upload/version-notes";
 import { getUserId } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Your bot" };
 
 const MAX_VIOLATION_LINES = 20;
 
-function Details({ sub, banned }: { sub: MySubmission; banned: boolean }) {
+function Details({ sub, subs, banned, activeVersion }: { sub: MySubmission; subs: MySubmission[]; banned: boolean; activeVersion: number | null }) {
   switch (sub.status) {
     case "pending":
+      return <span className="muted small">in line to be checked</span>;
     case "validating":
-      return <span className="muted small">running a test match, usually a few minutes</span>;
+      return <span className="muted small">running a test match</span>;
     case "active":
       return <span className="muted small">{banned ? "not playing: this bot is banned" : "playing on the ladder"}</span>;
-    case "superseded":
-      return <span className="muted small">replaced by a newer version</span>;
+    case "superseded": {
+      const by = replacedBy(subs, sub, activeVersion);
+      return <span className="muted small">{by === null ? "replaced by a newer version" : `replaced by v${by}`}</span>;
+    }
     case "rejected": {
       const extra = sub.violations.map((v) => `line ${v.line}: ${v.detail}`).filter((t) => t !== sub.error);
       if (!sub.error && extra.length === 0) return <span className="muted small">No reason was recorded.</span>;
+      const hints = fixHints(sub.violations, sub.error);
       return (
         <>
           {sub.error && (
@@ -46,6 +52,13 @@ function Details({ sub, banned }: { sub: MySubmission; banned: boolean }) {
                 <li key={`${i}:${t}`}>{t}</li>
               ))}
               {extra.length > MAX_VIOLATION_LINES && <li>and {extra.length - MAX_VIOLATION_LINES} more</li>}
+            </ul>
+          )}
+          {hints.length > 0 && (
+            <ul className="list-plain small">
+              {hints.map((h) => (
+                <li key={h}>Fix: {h}</li>
+              ))}
             </ul>
           )}
         </>
@@ -80,7 +93,7 @@ async function MyBotContent() {
   if (!userId) redirect("/sign-in?next=/me");
   const [bot, season] = await Promise.all([getMyBot(userId), getSeason()]);
   if (!bot) {
-    return <p className="muted">Your account has no bot. Contact the organisers.</p>;
+    return <ContactOrganisers lead="Your account has no bot." />;
   }
   const subs = await getMySubmissions(bot.id);
   const canUpload = !bot.banned && !season.frozen;
@@ -104,7 +117,13 @@ async function MyBotContent() {
       )}
 
       {bot.banned ? (
-        <p className="notice">This bot is banned. Contact the organisers.</p>
+        <p className="notice">
+          This bot is banned. If you think that&apos;s a mistake,{" "}
+          <a href={ISSUES_URL} target="_blank" rel="noreferrer">
+            open an issue on GitHub
+          </a>
+          .
+        </p>
       ) : season.frozen ? (
         <p className="notice">Submissions are closed for this season.</p>
       ) : (
@@ -134,7 +153,7 @@ async function MyBotContent() {
                     {s.status === "active" ? <b>{SUBMISSION_STATUS[s.status]}</b> : SUBMISSION_STATUS[s.status]}
                   </td>
                   <td>
-                    <Details sub={s} banned={bot.banned} />
+                    <Details sub={s} subs={subs} banned={bot.banned} activeVersion={bot.activeVersion} />
                   </td>
                 </tr>
               ))}

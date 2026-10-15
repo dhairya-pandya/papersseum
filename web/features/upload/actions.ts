@@ -1,7 +1,8 @@
 "use server";
 
+import { firstRow } from "@/features/upload/first-row";
 import { createSubmission } from "@/features/upload/upload";
-import { checkFile } from "@/features/upload/upload-rules";
+import { SESSION_EXPIRED, checkFile } from "@/features/upload/upload-rules";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -11,11 +12,12 @@ import { validateBotName } from "@/lib/bot-name";
 import { parseGenome } from "@/lib/character/genome";
 import { devPersona } from "@/lib/dev-auth";
 
-export type UploadState = { ok: boolean; message: string | null };
+// signIn: the session ran out, so the form shows a sign-in link that comes back to /me.
+export type UploadState = { ok: boolean; message: string | null; signIn?: boolean };
 
 export async function uploadBot(_prev: UploadState, formData: FormData): Promise<UploadState> {
   const userId = await getUserId();
-  if (!userId) return { ok: false, message: "Your session expired. Sign in again." };
+  if (!userId) return { ok: false, message: SESSION_EXPIRED, signIn: true };
 
   const file = formData.get("file");
   if (!(file instanceof File)) return { ok: false, message: "Choose a .py file." };
@@ -39,6 +41,9 @@ const SIGNED_OUT: ActionState = { ok: false, reason: "forbidden", message: "Your
 const DEV_NOTE = "Dev login, so nothing was saved.";
 const devSaved = (message: string): ActionState => ({ ok: true, message: `${message} ${DEV_NOTE}` });
 
+// One row, or the array a `returns table` function gives back.
+type Row<T> = T | T[] | null;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function session() {
@@ -52,15 +57,16 @@ export async function renameBot(_prev: ActionState, form: FormData): Promise<Act
   const v = validateBotName(String(form.get("name") ?? ""));
   if (!v.ok) return { ok: false, reason: "invalid", message: v.message };
   if (await devPersona()) return devSaved(`Renamed to ${v.name}.`);
-  const r = await callRpc<{ name: string }>(client, "rename_bot", { p_new_name: v.name }, {
+  const r = await callRpc<Row<{ name: string }>>(client, "rename_bot", { p_new_name: v.name }, {
     "23505": "Someone already has that name.",
     PS005: "You've already renamed your bot this season.",
   });
   if (!r.ok) return r;
+  const name = firstRow(r.data)?.name ?? v.name;
   revalidatePath("/me");
   revalidatePath("/welcome");
-  revalidatePath(`/bots/${r.data.name}`);
-  return { ok: true, message: `Renamed to ${r.data.name}. Old links still work.` };
+  revalidatePath(`/bots/${name}`);
+  return { ok: true, message: `Renamed to ${name}. Old links still work.` };
 }
 
 export async function setActiveSubmission(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -69,13 +75,13 @@ export async function setActiveSubmission(_prev: ActionState, form: FormData): P
   const id = String(form.get("submission_id") ?? "");
   if (!UUID.test(id)) return { ok: false, reason: "invalid", message: "Pick a version first." };
   if (await devPersona()) return devSaved("That version plays from the next round.");
-  const r = await callRpc<{ status: "active" | "revalidating" }>(client, "set_active_submission", { p_submission: id }, {
+  const r = await callRpc<Row<{ status: "active" | "revalidating" }>>(client, "set_active_submission", { p_submission: id }, {
     PS006: "Only versions that passed the check can be made active.",
     PS004: "Wait for the upload cooldown before switching versions.",
   });
   if (!r.ok) return r;
   revalidatePath("/me");
-  return r.data.status === "revalidating"
+  return firstRow(r.data)?.status === "revalidating"
     ? { ok: true, message: "The engine changed since this version passed, so it's being re-checked. It goes live if it passes." }
     : { ok: true, message: "That version plays from the next round." };
 }

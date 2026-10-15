@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { BotCharacter } from "@/components/character/bot-character";
 import type { BotGenome } from "@/lib/character/genome";
+import { inLine, waitLine } from "@/features/upload/progress-copy";
 import styles from "./check-progress.module.css";
 
 // The upload state machine on /me (FigJam C1): uploaded, in line, scan and test match, verdict.
@@ -40,12 +41,6 @@ function elapsed(ms: number) {
   return `${h} h ${Math.floor((s % 3600) / 60)} min`;
 }
 
-function inLine(ahead: number | null) {
-  if (ahead === null) return "Picked up";
-  if (ahead === 0) return "Next in line";
-  return `${ahead} ahead of you`;
-}
-
 export function CheckProgress(p: Props) {
   const now = useSyncExternalStore(subscribe, nowSecond, noClock);
   const waited = now === null ? null : now - Date.parse(p.createdAt);
@@ -65,7 +60,7 @@ export function CheckProgress(p: Props) {
         <BotCharacter genome={p.genome} size={40} accent={p.accent} state={p.workerPaused ? "still" : "working"} label="" />
         <div>
           <h2 id="check-title">Checking version {p.version}</h2>
-          <p>Usually a few minutes. This page updates on its own.</p>
+          <p>{waitLine({ stage: p.stage, ahead: p.ahead, paused: p.workerPaused, stuck })}</p>
         </div>
         <time className={styles.clock} aria-label="Time since upload">
           {waited === null ? " " : elapsed(waited)}

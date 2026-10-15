@@ -10,7 +10,7 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 import { getUserId } from "@/lib/supabase/server";
 import { genomeFromSeed } from "@/lib/character/genome";
-import { markNotificationsRead, renameBot, saveAppearance, setActiveSubmission, setEmailOptIn } from "@/features/upload/actions";
+import { markNotificationsRead, renameBot, saveAppearance, setActiveSubmission, setEmailOptIn, uploadBot } from "@/features/upload/actions";
 
 const form = (fields: Record<string, string>) => {
   const f = new FormData();
@@ -36,6 +36,14 @@ describe("renameBot", () => {
     expect(await renameBot(empty, form({ name: "Neo" }))).toEqual({ ok: true, message: "Renamed to neo. Old links still work." });
     expect(rpc).toHaveBeenCalledWith("rename_bot", { p_new_name: "neo" });
   });
+  it("reads the first row when rename_bot returns a table", async () => {
+    rpc.mockResolvedValueOnce({ data: [{ name: "neo" }], error: null });
+    expect(await renameBot(empty, form({ name: "Neo" }))).toEqual({ ok: true, message: "Renamed to neo. Old links still work." });
+  });
+  it("falls back to the requested name when the table comes back empty", async () => {
+    rpc.mockResolvedValueOnce({ data: [], error: null });
+    expect(await renameBot(empty, form({ name: "Neo" }))).toEqual({ ok: true, message: "Renamed to neo. Old links still work." });
+  });
   it("explains a taken name", async () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: "23505" } });
     expect(await renameBot(empty, form({ name: "neo" }))).toMatchObject({ ok: false, reason: "conflict", message: "Someone already has that name." });
@@ -50,6 +58,24 @@ describe("renameBot", () => {
   });
 });
 
+describe("uploadBot", () => {
+  it("asks for sign-in with a link flag when the session has expired", async () => {
+    vi.mocked(getUserId).mockResolvedValueOnce(null);
+    const f = new FormData();
+    f.set("file", new File(["class Agent: pass"], "agent.py"));
+    expect(await uploadBot({ ok: false, message: null }, f)).toEqual({
+      ok: false,
+      message: "Your session expired. Sign in again to upload.",
+      signIn: true,
+    });
+  });
+  it("refuses a notebook with the export hint", async () => {
+    const f = new FormData();
+    f.set("file", new File(["{}"], "agent.ipynb"));
+    expect((await uploadBot({ ok: false, message: null }, f)).message).toMatch(/^Notebooks can't run here\./);
+  });
+});
+
 describe("setActiveSubmission", () => {
   it("rejects a missing id", async () => {
     expect(await setActiveSubmission(empty, form({}))).toMatchObject({ ok: false, reason: "invalid" });
@@ -58,6 +84,14 @@ describe("setActiveSubmission", () => {
     rpc.mockResolvedValueOnce({ data: { status: "revalidating" }, error: null });
     const r = await setActiveSubmission(empty, form({ submission_id: "6f1c1f1e-1111-4111-8111-111111111111" }));
     expect(r).toEqual({ ok: true, message: "The engine changed since this version passed, so it's being re-checked. It goes live if it passes." });
+  });
+  it("reads the first row when set_active_submission returns a table", async () => {
+    rpc.mockResolvedValueOnce({ data: [{ status: "revalidating" }], error: null });
+    const r = await setActiveSubmission(empty, form({ submission_id: "6f1c1f1e-1111-4111-8111-111111111111" }));
+    expect(r.message).toMatch(/being re-checked/);
+    rpc.mockResolvedValueOnce({ data: [{ status: "active" }], error: null });
+    const r2 = await setActiveSubmission(empty, form({ submission_id: "6f1c1f1e-1111-4111-8111-111111111111" }));
+    expect(r2).toEqual({ ok: true, message: "That version plays from the next round." });
   });
   it("confirms an immediate switch", async () => {
     rpc.mockResolvedValueOnce({ data: { status: "active" }, error: null });
