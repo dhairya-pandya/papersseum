@@ -28,7 +28,7 @@ async function HeroActions() {
       ) : (
         <SignInButton next="/me" />
       )}
-      <Link href="/getting-started">Read the rules</Link>
+      <Link href="/docs/getting-started">Read the rules</Link>
     </div>
   );
 }

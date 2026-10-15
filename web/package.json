@@ -13,10 +13,11 @@
     "test:int": "vitest run lib/upload.int.test.ts",
     "gen:types": "supabase gen types typescript --local --schema public --workdir .. > lib/database.types.ts",
     "sync:learn": "node scripts/sync-learn.mjs",
-    "predev": "npm run sync:learn",
-    "prebuild": "npm run sync:learn",
-    "pretypecheck": "npm run sync:learn",
-    "prelint": "npm run sync:learn"
+    "sync:docs": "node scripts/sync-docs.mjs",
+    "predev": "npm run sync:learn && npm run sync:docs",
+    "prebuild": "npm run sync:learn && npm run sync:docs",
+    "pretypecheck": "npm run sync:learn && npm run sync:docs",
+    "prelint": "npm run sync:learn && npm run sync:docs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
