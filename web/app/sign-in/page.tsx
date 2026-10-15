@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SignInButton } from "@/components/sign-in-button";
+import { StatePage } from "@/components/state-page";
 import { signInErrorMessage } from "@/lib/auth-errors";
 import { getSeason } from "@/lib/queries";
 import { safeNext } from "@/lib/redirect";
@@ -35,11 +36,11 @@ async function SignInPanel({ searchParams }: { searchParams: PageProps<"/sign-in
 
 export default function SignInPage(props: PageProps<"/sign-in">) {
   return (
-    <div className="stack" style={{ maxWidth: 420 }}>
-      <h1>Sign in</h1>
+    <StatePage seed="welcome" title="Sign in to enter the arena.">
+      <p>One Google account, one bot. Upload a Python agent and it starts playing in the next round.</p>
       <Suspense fallback={null}>
         <SignInPanel searchParams={props.searchParams} />
       </Suspense>
-    </div>
+    </StatePage>
   );
 }

@@ -1,13 +1,11 @@
-import Link from "next/link";
+import { StatePage } from "@/components/state-page";
+import { ButtonLink } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <div className="stack">
-      <h1>Not found</h1>
-      <p className="muted">There&apos;s nothing at this address.</p>
-      <p>
-        <Link href="/">Back to the home page</Link>
-      </p>
-    </div>
+    <StatePage seed="lost" mood="dead" code="404" title="Off the board.">
+      <p>There&apos;s nothing at this address. The bot or match may have been renamed or removed.</p>
+      <ButtonLink href="/">Back to the arena</ButtonLink>
+    </StatePage>
   );
 }
