@@ -37,7 +37,7 @@ main a:hover { text-decoration-color: currentColor; }
 /* header and footer */
 .site-header { border-bottom: 1px solid var(--rule); }
 .site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-top: 14px; padding-bottom: 14px; }
-.brand { font-weight: 600; letter-spacing: -0.01em; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
 .nav { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--muted); }
 .nav a:hover, .nav a[aria-current="page"], .nav .account a { color: var(--text); }
 .site-footer { border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }

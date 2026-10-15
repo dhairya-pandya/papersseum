@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { NavLinks, StaticNavLinks } from "@/components/nav-links";
 import { getProfileHandle } from "@/lib/queries";
 import { getUserId } from "@/lib/supabase/server";
@@ -22,7 +23,8 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="wrap">
         <Link href="/" className="brand">
-          Papersseum
+          <LogoMark size={18} animate="hover" />
+          <span>Papersseum</span>
         </Link>
         <nav className="nav">
           <Suspense fallback={<StaticNavLinks />}>
