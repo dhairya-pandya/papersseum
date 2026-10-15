@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { callRpc } from "@/lib/server/rpc";
 import type { Reason } from "@/lib/server/result";
 import { validateBotName } from "@/lib/bot-name";
+import { parseGenome } from "@/lib/character/genome";
 
 export type UploadState = { ok: boolean; message: string | null };
 
@@ -68,6 +69,23 @@ export async function setActiveSubmission(_prev: ActionState, form: FormData): P
   return r.data.status === "revalidating"
     ? { ok: true, message: "The engine changed since this version passed, so it's being re-checked. It goes live if it passes." }
     : { ok: true, message: "That version plays from the next round." };
+}
+
+export async function saveAppearance(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const client = await session();
+  if (!client) return SIGNED_OUT;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(String(form.get("appearance") ?? ""));
+  } catch {
+    return { ok: false, reason: "invalid", message: "That character couldn't be read. Reset it and try again." };
+  }
+  const genome = parseGenome(parsed);
+  if (!genome) return { ok: false, reason: "invalid", message: "That character has a part we don't recognise. Reset it and try again." };
+  const r = await callRpc<null>(client, "set_bot_appearance", { p_appearance: genome });
+  if (!r.ok) return r;
+  revalidatePath("/me");
+  return { ok: true, message: "Saved. Your character shows everywhere your bot plays." };
 }
 
 export async function setEmailOptIn(_prev: ActionState, form: FormData): Promise<ActionState> {

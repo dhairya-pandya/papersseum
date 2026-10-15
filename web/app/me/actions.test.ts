@@ -9,7 +9,8 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 import { getUserId } from "@/lib/supabase/server";
-import { markNotificationsRead, renameBot, setActiveSubmission, setEmailOptIn } from "@/app/me/actions";
+import { genomeFromSeed } from "@/lib/character/genome";
+import { markNotificationsRead, renameBot, saveAppearance, setActiveSubmission, setEmailOptIn } from "@/app/me/actions";
 
 const form = (fields: Record<string, string>) => {
   const f = new FormData();
@@ -67,6 +68,27 @@ describe("setActiveSubmission", () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: "42883" } });
     const r = await setActiveSubmission(empty, form({ submission_id: "6f1c1f1e-1111-4111-8111-111111111111" }));
     expect(r).toMatchObject({ ok: false, reason: "unavailable" });
+  });
+});
+
+describe("saveAppearance", () => {
+  it("rejects malformed JSON without calling the database", async () => {
+    expect(await saveAppearance(empty, form({ appearance: "{" }))).toMatchObject({ ok: false, reason: "invalid" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it("rejects a genome with an unknown part without calling the database", async () => {
+    expect(await saveAppearance(empty, form({ appearance: JSON.stringify({ v: 1, body: 9999 }) }))).toMatchObject({ ok: false, reason: "invalid" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it("saves a valid genome", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: null });
+    const genome = genomeFromSeed("neo");
+    expect(await saveAppearance(empty, form({ appearance: JSON.stringify(genome) }))).toMatchObject({ ok: true });
+    expect(rpc).toHaveBeenCalledWith("set_bot_appearance", { p_appearance: genome });
+  });
+  it("says when the database function isn't deployed", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "PGRST202" } });
+    expect(await saveAppearance(empty, form({ appearance: JSON.stringify(genomeFromSeed("neo")) }))).toMatchObject({ ok: false, reason: "unavailable" });
   });
 });
 
