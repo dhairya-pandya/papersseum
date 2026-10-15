@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { intervalMinutes } from "@/lib/format";
 import type { Database } from "@/lib/database.types";
 import type { SeasonDates } from "@/lib/season-phase";
+import type { SeatRow } from "@/lib/stats/scorecards";
 
 // Every read throws on failure so the nearest <LoadBoundary> shows
 // "Couldn't load …". Details go to the server log only.
@@ -364,5 +365,54 @@ export async function getMySubmissions(botId: string): Promise<MySubmission[]> {
     error: s.error,
     violations: parseViolations(s.violations),
     createdAt: s.created_at,
+  }));
+}
+
+// Every finished match this bot played, with the other seats, oldest data first.
+// Feeds versionScorecards and milestones.
+export async function getSubmissionHistory(botId: string): Promise<SeatRow[]> {
+  const supabase = await createClient();
+  const mine = check(
+    "this bot's matches",
+    await supabase
+      .from("match_players")
+      .select("match_id, submission_id, placement, coverage, crashed, elo_before, elo_after, matches!inner(status, finished_at), submissions(version)")
+      .eq("bot_id", botId)
+      .eq("matches.status", "done")
+      .order("match_id", { ascending: true }),
+  );
+  const seats = mine.filter((r) => r.placement !== null && r.matches.finished_at !== null);
+  if (seats.length === 0) return [];
+
+  const ids = seats.map((r) => r.match_id);
+  const others = new Map<number, SeatRow["opponents"]>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = check(
+      "the other seats in this bot's matches",
+      await supabase
+        .from("match_players")
+        .select("match_id, placement, bots(name, is_house)")
+        .in("match_id", ids.slice(i, i + 200))
+        .neq("bot_id", botId),
+    );
+    for (const o of chunk) {
+      if (o.placement === null || !o.bots) continue;
+      const list = others.get(o.match_id) ?? [];
+      list.push({ name: o.bots.name, isHouse: o.bots.is_house, placement: o.placement });
+      others.set(o.match_id, list);
+    }
+  }
+
+  return seats.map((r) => ({
+    matchId: r.match_id,
+    finishedAt: r.matches.finished_at ?? "",
+    submissionId: r.submission_id,
+    version: r.submissions?.version ?? null,
+    placement: r.placement ?? 0,
+    coverage: r.coverage ?? 0,
+    crashed: r.crashed ?? false,
+    eloBefore: r.elo_before,
+    eloAfter: r.elo_after,
+    opponents: others.get(r.match_id) ?? [],
   }));
 }
