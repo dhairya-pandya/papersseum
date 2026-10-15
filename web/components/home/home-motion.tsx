@@ -5,7 +5,8 @@ import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 // Page-level choreography for the home page. Targets are marked with data
 // attributes in app/page.tsx so the server markup stays plain:
 //   [data-boot-arena]   the product window rises and unclips from its centre
-//   [data-count]        numbers count up from zero
+// Count-ups are not here: they live in CountUp, which owns its own text, because
+// rewriting server markup in a boundary that has not hydrated yet breaks hydration.
 //   [data-parallax]     drifts against the scroll by its value (px over the hero's height)
 //   [data-tilt]         rotates slightly as the hero scrolls away
 // Reduced motion: nothing runs and everything is already in place.
@@ -24,22 +25,6 @@ export function HomeMotion() {
           0.35,
         );
       }
-
-      document.querySelectorAll<HTMLElement>("[data-count]").forEach((el, i) => {
-        const target = Number(el.dataset.count);
-        if (!Number.isFinite(target)) return;
-        const obj = { v: 0 };
-        gsap.to(obj, {
-          v: target,
-          duration: 1.4,
-          delay: i * 0.12,
-          ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 85%", once: true },
-          onUpdate: () => {
-            el.textContent = Math.round(obj.v).toLocaleString("en-IN");
-          },
-        });
-      });
 
       const hero = document.querySelector<HTMLElement>("[data-hero]");
       if (hero) {

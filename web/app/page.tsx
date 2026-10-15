@@ -3,10 +3,14 @@ import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { BoardReplay } from "@/components/board-replay";
 import { BotCharacter } from "@/components/character/bot-character";
-import { CopyCommand } from "@/components/home/copy-command";
+import { CountUp } from "@/components/home/count-up";
+import { Faq } from "@/components/home/faq";
+import { GetStarted } from "@/components/home/get-started";
 import styles from "@/components/home/home.module.css";
+import { HeroFit } from "@/components/home/hero-fit";
 import { HomeMotion } from "@/components/home/home-motion";
 import { RosterMarquee } from "@/components/home/roster-marquee";
+import { RuleInstruments } from "@/components/home/rule-instruments";
 import { StrategyTabs } from "@/components/home/strategy-tabs";
 import { TickingChip } from "@/components/home/ticking-chip";
 import { LoadBoundary } from "@/components/load-boundary";
@@ -15,27 +19,10 @@ import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { NextRound } from "@/components/next-round";
 import { SignInButton } from "@/components/sign-in-button";
 import { ButtonLink } from "@/components/ui/button";
-import FaqBody from "@/generated/docs/pages/competition--faq.mdx";
 import { genomeFromSeed } from "@/lib/character/genome";
 import { getLadderStats, getSeason } from "@/lib/queries";
 import { getUserId } from "@/lib/supabase/server";
 
-
-async function SeasonStatus() {
-  const season = await getSeason();
-  return (
-    <p className={styles.status}>
-      <i aria-hidden />
-      {season.name} is live
-      {!season.frozen && (
-        <>
-          <span aria-hidden>·</span>
-          Next round in <NextRound frozen={false} compact />
-        </>
-      )}
-    </p>
-  );
-}
 
 async function HeroActions() {
   const signedIn = (await getUserId()) !== null;
@@ -53,11 +40,15 @@ async function ProofStats() {
     <dl className={styles.stats}>
       <div>
         <dt>Bots on the ladder</dt>
-        <dd data-count={stats.bots}>{stats.bots}</dd>
+        <dd>
+          <CountUp value={stats.bots} />
+        </dd>
       </div>
       <div>
         <dt>Matches played</dt>
-        <dd data-count={stats.matches}>{stats.matches.toLocaleString("en-IN")}</dd>
+        <dd>
+          <CountUp value={stats.matches} delay={0.12} />
+        </dd>
       </div>
       <div>
         <dt>Next round</dt>
@@ -86,13 +77,9 @@ export default function Home() {
       <SmoothScroll />
       <HomeMotion />
 
-      {/* Hero: an editorial masthead. Live status, the name, one line of pitch, the board. */}
+      {/* Hero: an editorial masthead. The name, one line of pitch, the board. */}
       <section className={styles.hero} data-hero>
-        <LoadBoundary what="the season" quiet>
-          <Suspense fallback={<p className={styles.status}>&nbsp;</p>}>
-            <SeasonStatus />
-          </Suspense>
-        </LoadBoundary>
+        <HeroFit />
         <h1 className={styles.word} aria-label="Papersseum">
           {[..."Papersseum"].map((ch, i) => (
             <span key={i} aria-hidden style={{ animationDelay: `${120 + i * 45}ms` }}>
@@ -225,47 +212,34 @@ export default function Home() {
       </section>
 
       <Section label="The rules" title="Small limits. Big strategy space.">
-        <div className={styles.limits}>
-          {[
-            ["1 MB", "One .py file, weights included"],
-            ["180 s", "Per match, five bots in the arena"],
-            ["10/s", "Decisions your bot makes"],
-            ["15 min", "Between ladder rounds"],
-          ].map(([big, small]) => (
-            <div key={big}>
-              <b>{big}</b>
-              <span>{small}</span>
-            </div>
-          ))}
-        </div>
+        <RuleInstruments />
         <p className={styles.more}>
           <Link href="/docs/competition">Read the full competition guide →</Link>
         </p>
       </Section>
 
-      <Section label="Get started" title="Two commands to your first bot.">
-        <div className={styles.install}>
-          <CopyCommand command="pip install papersseum" />
-          <CopyCommand command="papersseum new my_agent.py" />
-        </div>
+      <Section
+        label="Get started"
+        title="From pip install to the ladder."
+        body="Three commands on your machine, then one upload. From there it plays every round, around the clock."
+      >
+        <GetStarted />
       </Section>
 
       <Section label="Questions" title="Before you upload.">
-        <div className={styles.faq}>
-          <FaqBody />
-        </div>
+        <Faq />
       </Section>
 
       <section className={styles.cta}>
         <BotCharacter genome={genomeFromSeed("papersseum")} size={96} accent="var(--slot-3)" state="idle" label="" lookAt />
         <h2>Build your first bot.</h2>
         <div className={styles.actions}>
-          <Link href="/docs/getting-started" className={styles.ctaPrimary}>
+          <ButtonLink href="/docs/getting-started" className={styles.ctaPrimary}>
             Start in 5 minutes
-          </Link>
-          <Link href="/learn" className={styles.ctaGhost}>
+          </ButtonLink>
+          <ButtonLink href="/learn" variant="ghost" className={styles.ctaGhost}>
             Learn RL from zero
-          </Link>
+          </ButtonLink>
         </div>
       </section>
 
