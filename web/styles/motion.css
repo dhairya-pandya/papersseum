@@ -199,3 +199,36 @@ details[data-accordion][open] > summary [data-accordion-chevron] {
     animation: fade-in var(--dur-instant) var(--ease-smooth) both;
   }
 }
+
+/* Route transition: the new page is revealed through a 3x3 grid of cells that
+   grow from each cell's centre, echoing the logo. Old page fades underneath. */
+@property --cell {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 51%;
+}
+::view-transition { pointer-events: none; }
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+::view-transition-old(.cell-out) {
+  animation: cell-out var(--dur-slow) var(--ease-move) both;
+}
+::view-transition-new(.cell-wipe) {
+  --cell: 0%;
+  mask-image:
+    linear-gradient(to right, transparent calc(50% - var(--cell)), #000 0 calc(50% + var(--cell)), transparent 0),
+    linear-gradient(to bottom, transparent calc(50% - var(--cell)), #000 0 calc(50% + var(--cell)), transparent 0);
+  mask-composite: intersect;
+  mask-size: 33.34% 33.34%;
+  mask-repeat: repeat;
+  animation: cell-in var(--dur-slow) var(--ease-move) both;
+}
+@keyframes cell-in { from { --cell: 0%; } to { --cell: 51%; } }
+@keyframes cell-out { to { opacity: 0; transform: scale(0.985); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(.cell-wipe) { mask-image: none; animation: vt-fade var(--dur-instant) linear both; }
+  ::view-transition-old(.cell-out) { animation: vt-fade var(--dur-instant) linear reverse both; }
+}
+@keyframes vt-fade { from { opacity: 0; } to { opacity: 1; } }
