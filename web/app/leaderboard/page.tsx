@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LeaderboardTable } from "@/components/leaderboard-table";
-import { LiveRefresh } from "@/components/live-refresh";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { LoadBoundary } from "@/components/load-boundary";
 import { NextRound } from "@/components/next-round";
 import { Placeholder } from "@/components/placeholder";
@@ -22,7 +22,7 @@ export default function LeaderboardPage() {
           <h1>Leaderboard</h1>
           <p className="muted small">
             Ranked by rating: Elo minus twice its uncertainty, so a bot with few games can&apos;t top the table by luck.
-            Updates live.
+            Updates every 30 seconds.
           </p>
         </div>
         <span className="muted small">
@@ -35,10 +35,10 @@ export default function LeaderboardPage() {
       </div>
       <LoadBoundary what="the leaderboard">
         <Suspense fallback={<Placeholder lines={8} />}>
-          <LeaderboardTable />
+          <LeaderboardTable podium />
         </Suspense>
       </LoadBoundary>
-      <LiveRefresh table="bots" />
+      <AutoRefresh />
     </>
   );
 }

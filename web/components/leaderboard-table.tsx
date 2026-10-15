@@ -1,12 +1,22 @@
-import Link from "next/link";
+import { BotTag } from "@/components/bot-tag";
+import { LeaderboardPodium } from "@/components/leaderboard-podium";
 import { elo } from "@/lib/format";
-import { botHref } from "@/lib/links";
 import { getLeaderboard } from "@/lib/queries";
 
-export async function LeaderboardTable({ limit, compact = false }: { limit?: number; compact?: boolean }) {
+export async function LeaderboardTable({
+  limit,
+  compact = false,
+  podium = false,
+}: {
+  limit?: number;
+  compact?: boolean;
+  podium?: boolean;
+}) {
   const rows = await getLeaderboard(limit);
   if (rows.length === 0) return <p className="muted">No bots on the ladder yet.</p>;
   return (
+    <>
+    {podium && <LeaderboardPodium rows={rows} />}
     <div className="table-scroll">
       <table className="table">
         <thead>
@@ -24,9 +34,9 @@ export async function LeaderboardTable({ limit, compact = false }: { limit?: num
         <tbody>
           {rows.map((r) => (
             <tr key={r.botId}>
-              <td>{r.rank}</td>
+              <td className="rank-cell">{r.rank}</td>
               <td>
-                <Link href={botHref(r.name)}>{r.name}</Link>
+                <BotTag name={r.name} />
               </td>
               {!compact && <td className="muted">{r.isHouse ? "house bot" : r.owner}</td>}
               <td className="num">
@@ -35,11 +45,12 @@ export async function LeaderboardTable({ limit, compact = false }: { limit?: num
               {!compact && <td className="num">{elo(r.elo)}</td>}
               {!compact && <td className="num muted">{elo(r.sigma)}</td>}
               <td className="num">{r.games}</td>
-              {!compact && <td className="num muted">{r.version ? `v${r.version}` : "—"}</td>}
+              {!compact && <td className="num muted">{r.version ? `v${r.version}` : "none"}</td>}
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+    </>
   );
 }
