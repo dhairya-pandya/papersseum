@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { EloLine } from "@/components/elo-line";
 import { LiveRefresh } from "@/components/live-refresh";
@@ -9,6 +9,8 @@ import { Placeholder } from "@/components/placeholder";
 import { elo, eloChange, percent, relativeTime, shortDate } from "@/lib/format";
 import { matchHref } from "@/lib/links";
 import { getBot, getBotHistory } from "@/lib/queries";
+import { callRpc } from "@/lib/server/rpc";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Bot" };
 
@@ -29,7 +31,11 @@ async function BotContent({ params }: { params: PageProps<"/bots/[name]">["param
     notFound(); // malformed percent escape
   }
   const bot = await getBot(name);
-  if (!bot) notFound();
+  if (!bot) {
+    const alias = await callRpc<string | null>(await createClient(), "resolve_bot_name", { p_name: name });
+    if (alias.ok && alias.data && alias.data !== name) permanentRedirect(`/bots/${alias.data}`);
+    notFound();
+  }
   const history = await getBotHistory(bot.id, 100);
 
   const chronological = [...history].reverse();
