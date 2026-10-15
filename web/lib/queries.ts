@@ -4,6 +4,8 @@ import { intervalMinutes } from "@/lib/format";
 import type { Database } from "@/lib/database.types";
 import type { SeasonDates } from "@/lib/season-phase";
 import type { SeatRow } from "@/lib/stats/scorecards";
+import type { Notification } from "@/lib/notifications";
+import { callRpc } from "@/lib/server/rpc";
 
 // Every read throws on failure so the nearest <LoadBoundary> shows
 // "Couldn't load …". Details go to the server log only.
@@ -415,4 +417,29 @@ export async function getSubmissionHistory(botId: string): Promise<SeatRow[]> {
     eloAfter: r.elo_after,
     opponents: others.get(r.match_id) ?? [],
   }));
+}
+
+type NotificationRow = {
+  id: number;
+  kind: Notification["kind"];
+  payload: Record<string, unknown> | null;
+  created_at: string;
+  read_at: string | null;
+};
+
+// A10: reads through my_notifications until the notifications table ships and
+// database.types.ts is regenerated; then this can select the table directly.
+export async function getNotifications(limit = 30): Promise<{ items: Notification[]; available: boolean }> {
+  const r = await callRpc<NotificationRow[] | null>(await createClient(), "my_notifications", { p_limit: limit });
+  if (!r.ok) return { items: [], available: r.reason !== "unavailable" };
+  return {
+    available: true,
+    items: (r.data ?? []).map((n) => ({
+      id: n.id,
+      kind: n.kind,
+      payload: n.payload ?? {},
+      createdAt: n.created_at,
+      readAt: n.read_at,
+    })),
+  };
 }
