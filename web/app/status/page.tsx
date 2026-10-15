@@ -76,10 +76,10 @@ export default function StatusPage() {
   return (
     <div className={styles.page}>
       <h1>Status</h1>
+      <AutoRefresh stamp />
       <Suspense fallback={<CellLoader label="Reading the arena status" />}>
         <StatusBody />
       </Suspense>
-      <AutoRefresh />
     </div>
   );
 }

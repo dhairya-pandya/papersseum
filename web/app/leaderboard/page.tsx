@@ -22,8 +22,8 @@ export default function LeaderboardPage() {
           <h1>Leaderboard</h1>
           <p className="muted small">
             Ranked by rating: Elo minus twice its uncertainty, so a bot with few games can&apos;t top the table by luck.
-            Updates every 30 seconds.
           </p>
+          <AutoRefresh stamp />
         </div>
         <span className="muted small">
           <LoadBoundary what="the season" quiet>
@@ -38,7 +38,6 @@ export default function LeaderboardPage() {
           <LeaderboardTable podium />
         </Suspense>
       </LoadBoundary>
-      <AutoRefresh />
     </>
   );
 }

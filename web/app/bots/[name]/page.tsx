@@ -107,7 +107,7 @@ async function BotContent({ params }: { params: PageProps<"/bots/[name]">["param
           </div>
         </>
       )}
-      <AutoRefresh />
+      <AutoRefresh stamp />
     </>
   );
 }
