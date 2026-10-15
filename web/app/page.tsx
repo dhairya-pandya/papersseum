@@ -5,6 +5,7 @@ import { LeaderboardTable } from "@/components/leaderboard-table";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LoadBoundary } from "@/components/load-boundary";
 import { MatchList } from "@/components/match-list";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { NextRound } from "@/components/next-round";
 import { Placeholder } from "@/components/placeholder";
 import { SignInButton } from "@/components/sign-in-button";
@@ -46,6 +47,7 @@ async function HeroStats() {
 export default function Home() {
   return (
     <>
+      <SmoothScroll />
       <section className="hero">
         <div>
           <LoadBoundary what="the season" quiet>
