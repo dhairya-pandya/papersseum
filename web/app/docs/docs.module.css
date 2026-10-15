@@ -1,6 +1,7 @@
 .shell { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: var(--space-7); padding-top: var(--space-7); }
 .side { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px); overflow: auto; font-size: 14px; }
 .main { min-width: 0; }
+.main :global(.lesson) { max-width: 760px; }
 .nav ul { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .nav a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--muted); border-left: 2px solid transparent; }
 .nav a:hover { color: var(--text); background: var(--rule-soft); }
@@ -25,8 +26,4 @@
 @media (max-width: 860px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; max-height: none; }
-}
-
-@media (max-width: 1180px) {
-  .main :global(.toc) { display: none; }
 }

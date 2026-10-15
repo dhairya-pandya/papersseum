@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Toc } from "@/components/learn/toc";
 import { DOC_PAGES, docNeighbours, findDoc } from "@/lib/docs/manifest";
 
 export function generateStaticParams() {
@@ -20,20 +19,17 @@ export default async function DocPage({ params }: PageProps<"/docs/[...slug]">) 
   const { prev, next } = docNeighbours(doc.slug);
 
   return (
-    <div className="lesson-layout">
-      <article className="lesson">
-        <p className="crumbs">
-          <Link href="/docs">Docs</Link> › {doc.group}
-        </p>
-        <div className="lesson-body">
-          <Body />
-        </div>
-        <nav className="lesson-nav" aria-label="Previous and next">
-          {prev ? <Link href={`/docs/${prev.slug}`} rel="prev">← {prev.title}</Link> : <span />}
-          {next ? <Link href={`/docs/${next.slug}`} rel="next">{next.title} →</Link> : <span />}
-        </nav>
-      </article>
-      <Toc items={doc.toc} />
-    </div>
+    <article className="lesson">
+      <p className="crumbs">
+        <Link href="/docs">Docs</Link> › {doc.group}
+      </p>
+      <div className="lesson-body">
+        <Body />
+      </div>
+      <nav className="lesson-nav" aria-label="Previous and next">
+        {prev ? <Link href={`/docs/${prev.slug}`} rel="prev">← {prev.title}</Link> : <span />}
+        {next ? <Link href={`/docs/${next.slug}`} rel="next">{next.title} →</Link> : <span />}
+      </nav>
+    </article>
   );
 }
