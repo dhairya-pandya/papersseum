@@ -48,6 +48,9 @@ def _subject_and_text(kind, payload):
 
 def send_email(to, kind, payload, key):
     if not (config.RESEND_API_KEY and config.NOTIFY_FROM):
+        if "email-config" not in _warned:
+            _warned.add("email-config")
+            log.warning("RESEND_API_KEY or NOTIFY_FROM is not set; notifications are recorded but no email is sent")
         return False
     if not _cap.take():
         log.warning("email cap reached for today; skipped %s", key)
@@ -76,13 +79,14 @@ def _deliver(conn, fn, arg, ref):
     except Exception:
         log.exception("could not record notifications for %s", ref)
         return
-    for user_id, email, opt_in, kind, payload in rows:
-        if not (opt_in and email and kind in EMAIL_KINDS):
-            continue
+    for row in rows:
         try:
+            user_id, email, opt_in, kind, payload = row
+            if not (opt_in and email and kind in EMAIL_KINDS):
+                continue
             send_email(email, kind, payload or {}, f"{kind}:{ref}:{user_id}")
         except Exception:
-            log.exception("email for %s to user %s failed", ref, user_id)
+            log.exception("handling a notification row for %s failed", ref)
 
 
 def after_validation(conn, submission_id):

@@ -85,6 +85,6 @@ def match_report(seed, action_log, points=60):
             "deaths": deaths[p],
             "final_coverage": float(final[p]),
             "peak_coverage": max(curves[p] + [float(final[p])]),
-            "curve": _sample(curves[p], points),
+            "curve": _sample(curves[p] or [float(final[p])], points),
         } for p in range(n)],
     }

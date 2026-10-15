@@ -156,3 +156,23 @@ def test_daily_cap_resets_at_midnight():
     day1 = dt.datetime(2026, 10, 15, 23, 59, tzinfo=dt.timezone.utc)
     assert cap.take(day1) and cap.take(day1) and not cap.take(day1)
     assert cap.take(day1 + dt.timedelta(minutes=2))
+
+
+def test_row_with_an_extra_column_never_raises(monkeypatch, caplog):
+    sent = []
+    monkeypatch.setattr(notify, "send_email", lambda to, kind, payload, key: sent.append(to) or True)
+    wide = ("u1", "a@b.c", True, "submission_rejected", {}, "extra")
+    good = ("u2", "x@y.z", True, "first_match", {})
+    notify.after_validation(FakeConn([wide, good]), "sub-1")
+    assert sent == ["x@y.z"]
+    assert any("sub-1" in r.message for r in caplog.records)
+
+
+def test_missing_email_config_is_logged_once(monkeypatch, caplog):
+    monkeypatch.setattr(notify.config, "RESEND_API_KEY", None)
+    monkeypatch.setattr(notify.config, "NOTIFY_FROM", None)
+    notify._warned.clear()
+    assert notify.send_email("a@b.c", "first_match", {}, "k1") is False
+    assert notify.send_email("a@b.c", "first_match", {}, "k2") is False
+    hits = [r for r in caplog.records if "RESEND_API_KEY" in r.message]
+    assert len(hits) == 1

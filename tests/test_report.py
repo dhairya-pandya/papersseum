@@ -5,9 +5,6 @@ from papersseum.agents import BASELINES
 from papersseum.match import replay_match, run_match
 from papersseum.report import match_report
 
-HASH_BEFORE = papersseum.ENGINE_HASH
-
-
 @functools.lru_cache(maxsize=None)
 def _match(seed=7):
     agents = [BASELINES[n]() for n in ("greedy", "safe_expander", "hunter", "random", "greedy")]
@@ -76,16 +73,29 @@ def test_mutual_head_on_has_no_killer():
     assert sorted(events) == [(0, None), (1, None)]
 
 
-def test_engine_is_restored_after_an_error():
+def test_kill_names_are_restored_after_success_and_after_an_error():
     import papersseum.death as death
     import papersseum.engine as engine
     original_engine, original_death = engine.kill, death.kill
+    match_report(7, [[0, 0, 0, 0, 0]] * 3, points=5)
+    assert engine.kill is original_engine
+    assert death.kill is original_death
     try:
         match_report(7, [[0]])
     except Exception:
         pass
+    else:
+        raise AssertionError("a short action row should raise")
     assert engine.kill is original_engine
     assert death.kill is original_death
+
+
+def test_empty_log_curve_matches_final_coverage():
+    r = match_report(7, [], points=5)
+    assert r["decisions"] == 0
+    for s in r["seats"]:
+        assert s["final_coverage"] > 0
+        assert s["curve"] == [s["final_coverage"]] * 5
 
 
 def test_short_logs_and_custom_points():
@@ -93,5 +103,18 @@ def test_short_logs_and_custom_points():
     assert all(len(s["curve"]) == 10 for s in r["seats"])
 
 
-def test_engine_hash_unchanged():
-    assert papersseum.ENGINE_HASH == HASH_BEFORE
+def test_engine_hash_covers_only_the_engine_modules():
+    import hashlib
+    import os
+
+    expected = ["constants", "geometry", "state", "movement", "trail",
+                "capture", "death", "respawn", "engine", "observation", "env"]
+    assert papersseum._ENGINE_MODULES == expected
+    for ours in ("report", "cli", "render", "replay_io", "match", "frames"):
+        assert ours not in papersseum._ENGINE_MODULES
+    here = os.path.dirname(papersseum.__file__)
+    h = hashlib.sha256()
+    for name in expected:
+        with open(os.path.join(here, f"{name}.py"), "rb") as fh:
+            h.update(fh.read())
+    assert h.hexdigest()[:16] == papersseum.ENGINE_HASH

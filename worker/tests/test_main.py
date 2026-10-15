@@ -141,3 +141,24 @@ def test_notifications_follow_a_finished_match(monkeypatch, calls, notified):
     monkeypatch.setattr(notify, "after_match", lambda conn, mid: order.append(("notified", mid)))
     assert main.run_one(None) is True
     assert order == ["finished", ("notified", 9)]
+
+
+def test_a_malformed_notification_row_does_not_fail_the_job(monkeypatch):
+    log = []
+
+    class WideRows:
+        def execute(self, sql, params):
+            return self
+
+        def fetchall(self):
+            return [("u1", "a@b.c", True, "submission_passed", {}, "extra")]
+
+    monkeypatch.setattr(db, "fail_job", lambda conn, job_id, error: log.append(("fail", job_id, error)))
+    monkeypatch.setattr(db, "complete_validation",
+                        lambda conn, job_id, ok, error, violations: log.append(("validated", job_id, ok, error)))
+    monkeypatch.setattr(storage, "agent_file", lambda path, sha: "/cache/h.py")
+    monkeypatch.setattr(db, "claim_job", lambda conn: {
+        "job_id": 5, "kind": "validate", "submission_id": "sub-5", "storage_path": "p", "sha256": "h"})
+    monkeypatch.setattr(runner, "validate", lambda path: {"ok": True, "error": None, "violations": []})
+    assert main.run_one(WideRows()) is True
+    assert log == [("validated", 5, True, None)]
