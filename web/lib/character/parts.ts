@@ -37,7 +37,7 @@ export const HEADS: readonly HeadPart[] = [
     ".#####",
     ".#####",
     "...###",
-  ], 5, 8, 7),
+  ], 5, 8, 10),
   head([
     "...###",
     "..####",
@@ -48,7 +48,7 @@ export const HEADS: readonly HeadPart[] = [
     ".#####",
     "..####",
     "...###",
-  ], 5, 8, 7),
+  ], 5, 8, 10),
   head([
     "...###",
     "..####",
@@ -59,7 +59,7 @@ export const HEADS: readonly HeadPart[] = [
     "..####",
     "..####",
     "...###",
-  ], 5, 8, 7),
+  ], 5, 8, 10),
   head([
     ".#####",
     "######",
@@ -70,7 +70,7 @@ export const HEADS: readonly HeadPart[] = [
     ".#####",
     "..##..",
     "..##..",
-  ], 4, 7, 6),
+  ], 4, 7, 9),
   head([
     ".#####",
     "######",
@@ -81,7 +81,7 @@ export const HEADS: readonly HeadPart[] = [
     ".#####",
     ".#####",
     "......",
-  ], 5, 8, 7),
+  ], 5, 8, 10),
   head([
     "...###",
     "..####",
@@ -92,7 +92,7 @@ export const HEADS: readonly HeadPart[] = [
     "######",
     "######",
     "######",
-  ], 6, 9, 8),
+  ], 6, 9, 11),
 ];
 
 export const EYES: readonly (readonly Point[])[] = [
@@ -101,14 +101,14 @@ export const EYES: readonly (readonly Point[])[] = [
   art([".....#", ".....#"], 0),
   art(["...##.", "...##."], 0),
   art(["......", "...##."], 0),
-  art(["...#..", "....#."], 0),
+  art(["...#.#", "....#."], 0),
 ];
 
 export const ANTENNAS: readonly (readonly Point[])[] = [
   [],
   art(["....##", ".....#", ".....#"], 0),
-  art(["..#...", "...#..", "...#.."], 0),
-  art(["...#..", "...###", ".....#"], 0),
+  art(["..#...", "..#...", "...#.."], 0),
+  art(["......", "..####", ".....#"], 0),
   art([".....#", "....##", "...###"], 0),
 ];
 
@@ -119,9 +119,11 @@ export const MOUTHS: readonly (readonly Point[])[] = [
   art(["...#..", "....##"], 0),
 ];
 
+const CENTRE = HALF - 1;
+
 export const PATTERNS: readonly PatternPart[] = [
-  () => false,
+  (x, y) => x === CENTRE && y === HEAD_TOP,
   (_x, y, h) => y === h.bandY,
-  (x, y, h) => y > h.bandY && (x + y) % 2 === 0,
-  (x, y, h) => x === HALF - 1 || y === h.bandY,
+  (x, y, h) => y < h.eyeY && ((x >> 1) + y - HEAD_TOP) % 2 === 0,
+  (x, y, h) => (x === CENTRE && y < h.eyeY) || y === h.bandY,
 ];
