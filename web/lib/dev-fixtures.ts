@@ -11,7 +11,8 @@ const bot = (n: number) => `00000000-0000-4000-8000-00000000b00${n}`;
 const sub = (b: number, v: number) => `00000000-0000-4000-8000-0000000${b}${String(v).padStart(4, "0")}`;
 
 const BOTS: Record<DevPersona, MyBot | null> = {
-  newcomer: null,
+  // New accounts get a bot named after the email handle, often a roll number (FigJam Identity).
+  newcomer: { id: bot(1), name: "23bcs101", banned: false, activeVersion: null, rank: null },
   player: { id: bot(2), name: "ash_bot", banned: false, activeVersion: 3, rank: 12 },
   banned: { id: bot(3), name: "rule_bender", banned: true, activeVersion: 1, rank: null },
 };
@@ -19,6 +20,7 @@ const BOTS: Record<DevPersona, MyBot | null> = {
 const hoursAgo = (h: number) => new Date(Date.UTC(2026, 9, 15, 12) - h * 3_600_000).toISOString();
 
 const SUBMISSIONS: Record<string, MySubmission[]> = {
+  [bot(1)]: [],
   [bot(2)]: [
     { id: sub(2, 5), version: 5, status: "validating", error: null, violations: [], createdAt: hoursAgo(0.1) },
     {

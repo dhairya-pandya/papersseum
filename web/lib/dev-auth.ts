@@ -8,7 +8,7 @@ import { cookies } from "next/headers";
 export const DEV_AUTH_COOKIE = "papersseum-dev-as";
 
 export const DEV_PERSONAS = {
-  newcomer: { label: "New player, no bot yet", userId: "00000000-0000-4000-8000-00000000d001", handle: "newcomer" },
+  newcomer: { label: "First sign-in, nothing uploaded", userId: "00000000-0000-4000-8000-00000000d001", handle: "23bcs101" },
   player: { label: "Player with a bot, 3 versions", userId: "00000000-0000-4000-8000-00000000d002", handle: "ashutosh" },
   banned: { label: "Player whose bot is banned", userId: "00000000-0000-4000-8000-00000000d003", handle: "rulebender" },
 } as const;

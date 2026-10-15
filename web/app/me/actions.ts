@@ -58,6 +58,7 @@ export async function renameBot(_prev: ActionState, form: FormData): Promise<Act
   });
   if (!r.ok) return r;
   revalidatePath("/me");
+  revalidatePath("/welcome");
   revalidatePath(`/bots/${r.data.name}`);
   return { ok: true, message: `Renamed to ${r.data.name}. Old links still work.` };
 }

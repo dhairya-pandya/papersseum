@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { renameBot, setEmailOptIn } from "@/app/me/actions";
+import { setEmailOptIn } from "@/app/me/actions";
 import { ActionForm } from "@/components/me/action-form";
 import styles from "@/components/me/me.module.css";
+import { RenameForm } from "@/components/me/rename-form";
 import { Placeholder } from "@/components/placeholder";
 import { requireMyBot } from "@/lib/me";
 
@@ -18,23 +19,7 @@ async function SettingsContent() {
         <p className="muted small">
           One rename per season. Old links to {bot.name} keep working, and nobody else can take the old name.
         </p>
-        <ActionForm action={renameBot} submit="Rename">
-          <label className="sr-only" htmlFor="bot-name">
-            New name
-          </label>
-          <input
-            id="bot-name"
-            name="name"
-            className={styles.input}
-            defaultValue={bot.name}
-            maxLength={32}
-            pattern="[a-z0-9_]{2,32}"
-            title="2 to 32 characters: lowercase letters, digits and underscores"
-            autoComplete="off"
-            spellCheck={false}
-            required
-          />
-        </ActionForm>
+        <RenameForm name={bot.name} />
       </section>
 
       <section className={styles.panel}>
