@@ -20,6 +20,7 @@ scratch_*
 *.mp4
 *.gif
 *.png
+!web/app/apple-icon.png
 replay.html
 
 # docs and spec (not tracked)
