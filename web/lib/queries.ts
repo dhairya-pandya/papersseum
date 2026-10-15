@@ -124,7 +124,14 @@ export async function getLadderStats(): Promise<{ bots: number; matches: number 
   return { bots: bots.count ?? 0, matches: matches.count ?? 0 };
 }
 
-export type SeatSummary = { slot: number; name: string | null; placement: number | null; crashed: boolean | null };
+export type SeatSummary = {
+  slot: number;
+  name: string | null;
+  isHouse: boolean;
+  placement: number | null;
+  coverage: number | null;
+  crashed: boolean | null;
+};
 
 export type MatchSummary = {
   id: number;
@@ -148,7 +155,7 @@ export async function getMatches({
   const from = (page - 1) * pageSize;
   let query = supabase
     .from("matches")
-    .select("id, round_id, status, created_at, finished_at, match_players(slot, placement, crashed, bots(name))");
+    .select("id, round_id, status, created_at, finished_at, match_players(slot, placement, coverage, crashed, bots(name, is_house))");
   if (finishedOnly) query = query.eq("status", "done");
   const rows = check(
     "matches",
@@ -161,7 +168,14 @@ export async function getMatches({
     createdAt: m.created_at,
     finishedAt: m.finished_at,
     seats: m.match_players
-      .map((p) => ({ slot: p.slot, name: p.bots?.name ?? null, placement: p.placement, crashed: p.crashed }))
+      .map((p) => ({
+        slot: p.slot,
+        name: p.bots?.name ?? null,
+        isHouse: p.bots?.is_house ?? false,
+        placement: p.placement,
+        coverage: p.coverage,
+        crashed: p.crashed,
+      }))
       .sort((a, b) => (a.placement ?? 9) - (b.placement ?? 9) || a.slot - b.slot),
   }));
   return { matches, hasMore: rows.length > pageSize };

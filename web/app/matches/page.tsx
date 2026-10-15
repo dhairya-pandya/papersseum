@@ -4,6 +4,7 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { LoadBoundary } from "@/components/load-boundary";
 import { MatchList } from "@/components/match-list";
 import { Placeholder } from "@/components/placeholder";
+import styles from "./matches-page.module.css";
 
 export const metadata: Metadata = { title: "Matches" };
 
@@ -16,7 +17,10 @@ async function Page({ searchParams }: { searchParams: PageProps<"/matches">["sea
 export default function MatchesPage(props: PageProps<"/matches">) {
   return (
     <>
-      <h1 style={{ marginBottom: 14 }}>Matches</h1>
+      <header className={styles.head}>
+        <h1>Matches</h1>
+        <p className="muted">Five bots, one board, every 15 minutes. Newest first.</p>
+      </header>
       <LoadBoundary what="matches">
         <Suspense fallback={<Placeholder lines={10} />}>
           <Page searchParams={props.searchParams} />
