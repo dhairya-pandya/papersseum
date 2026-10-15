@@ -54,3 +54,8 @@
 
 /* Lighter emphasis throughout: the type system leans on size and tracking, not weight. */
 b, strong { font-weight: 500; }
+
+/* Dev-only fake login on /sign-in (lib/dev-auth.ts). */
+.dev-login { margin-top: var(--space-5); padding: var(--space-4); border: 1px dashed var(--rule); text-align: left; }
+.dev-login p { margin: 0 0 var(--space-2); }
+.dev-login ul { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }

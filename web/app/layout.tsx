@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { GeistPixelSquare } from "geist/font/pixel";
+import { AgentationToolbar } from "@/components/dev/agentation-toolbar";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
 import { JS_BOOT } from "@/lib/motion";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main className="wrap">{children}</main>
         <SiteFooter />
+        {process.env.NODE_ENV === "development" && <AgentationToolbar />}
       </body>
     </html>
   );

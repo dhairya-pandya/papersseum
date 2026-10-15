@@ -143,3 +143,5 @@
 .matrix td {
   padding: var(--space-2) var(--space-3) var(--space-2) 0;
 }
+
+.note { margin-left: auto; font-size: 13px; color: var(--muted); }

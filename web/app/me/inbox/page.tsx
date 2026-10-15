@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { MarkRead } from "@/components/me/mark-read";
 import styles from "@/components/me/me.module.css";
@@ -14,6 +15,8 @@ export const metadata: Metadata = { title: "Inbox" };
 async function InboxContent() {
   await requireMyBot("/me/inbox");
   const { items, available, error } = await getNotifications();
+  await connection(); // relativeTime reads the clock, so this must render per request
+
   if (!available) {
     return (
       <p className={styles.note}>

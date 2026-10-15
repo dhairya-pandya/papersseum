@@ -7,6 +7,7 @@ import { signInErrorMessage } from "@/lib/auth-errors";
 import { getSeason } from "@/lib/queries";
 import { safeNext } from "@/lib/redirect";
 import { getUserId } from "@/lib/supabase/server";
+import { DEV_PERSONAS, devAuthEnabled } from "@/lib/dev-auth";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -30,6 +31,19 @@ async function SignInPanel({ searchParams }: { searchParams: PageProps<"/sign-in
       )}
       <SignInButton next={next} />
       {domain && <p className="muted small">Use your @{domain} Google account.</p>}
+      {devAuthEnabled() && (
+        <nav className="dev-login" aria-label="Dev login">
+          <p className="muted small">Dev only: sign in as a fixture persona. Nothing is saved.</p>
+          <ul>
+            {Object.entries(DEV_PERSONAS).map(([key, p]) => (
+              <li key={key}>
+                {/* A plain link: the route sets a cookie, so it must not be prefetched. */}
+                <a href={`/dev/login?as=${key}&next=${encodeURIComponent(next)}`}>{p.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </div>
   );
 }

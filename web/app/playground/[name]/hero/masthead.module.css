@@ -1,0 +1,98 @@
+.hero {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: var(--space-6) clamp(20px, 3vw, 48px) var(--space-9);
+  overflow: hidden;
+}
+
+/* Meta rail: four columns under a hairline that draws in from the left. */
+.rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-5);
+  margin: 0;
+  padding-top: var(--space-3);
+}
+.rail::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--text);
+  transform-origin: left;
+  animation: draw 1000ms var(--ease-move) both;
+}
+.rail div { display: grid; gap: 2px; }
+.rail dt { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.rail dd { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* The name, set to the width of the page. 10 glyphs of Geist 300 at -0.07em fill ~100vw at 16.4vw. */
+.word {
+  display: flex;
+  justify-content: space-between;
+  margin: clamp(16px, 3vw, 40px) 0 0;
+  font-size: 16.4vw;
+  font-weight: 300;
+  letter-spacing: -0.07em;
+  line-height: 0.78;
+  overflow: hidden;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.14em;
+}
+.word span { display: inline-block; animation: letter 900ms var(--ease-smooth) both; }
+
+.body {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--space-6);
+  margin-top: var(--space-7);
+}
+
+.intro { grid-column: 1 / span 5; display: grid; align-content: start; gap: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--rule); animation: fade 800ms var(--ease-smooth) 700ms both; }
+.kicker { margin: 0; font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.lede { margin: 0; font-size: clamp(22px, 2.1vw, 30px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.25; max-width: 22ch; }
+.actions { display: flex; align-items: center; gap: var(--space-5); }
+
+.credits { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; }
+.credits li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--rule-soft); font-size: 13px; min-width: 0; }
+.credits li span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.elo { font-family: var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* The plate rides up over the bottom of the wordmark. */
+.plate {
+  grid-column: 7 / span 6;
+  position: relative;
+  margin: calc(-1 * clamp(20px, 4vw, 64px)) 0 0;
+  padding: var(--space-3);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  animation: plate 1100ms var(--ease-smooth) 450ms both;
+}
+.plate figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes letter { from { transform: translateY(105%); } }
+@keyframes fade { from { opacity: 0; transform: translateY(12px); } }
+@keyframes plate { from { opacity: 0; transform: translateY(48px); } }
+
+@media (max-width: 900px) {
+  .rail { grid-template-columns: repeat(2, 1fr); row-gap: var(--space-4); }
+  .body { grid-template-columns: 1fr; }
+  .intro, .plate { grid-column: 1; }
+  .plate { margin-top: 0; order: -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail::before, .word span, .intro, .plate { animation: none; }
+}

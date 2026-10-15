@@ -6,7 +6,6 @@ import { BotCharacter } from "@/components/character/bot-character";
 import { CopyCommand } from "@/components/home/copy-command";
 import styles from "@/components/home/home.module.css";
 import { HomeMotion } from "@/components/home/home-motion";
-import { PixelField } from "@/components/home/pixel-field";
 import { RosterMarquee } from "@/components/home/roster-marquee";
 import { StrategyTabs } from "@/components/home/strategy-tabs";
 import { TickingChip } from "@/components/home/ticking-chip";
@@ -18,30 +17,32 @@ import { SignInButton } from "@/components/sign-in-button";
 import { ButtonLink } from "@/components/ui/button";
 import FaqBody from "@/generated/docs/pages/competition--faq.mdx";
 import { genomeFromSeed } from "@/lib/character/genome";
-import { PLAYER_COLORS } from "@/lib/colors";
 import { getLadderStats, getSeason } from "@/lib/queries";
 import { getUserId } from "@/lib/supabase/server";
 
-const SEATS = ["house_greedy_1", "house_safe_expander_1", "house_hunter", "house_greedy_2", "house_safe_expander_2"];
 
-async function SeasonPill() {
+async function SeasonStatus() {
   const season = await getSeason();
   return (
-    <span className={styles.pill}>
+    <p className={styles.status}>
       <i aria-hidden />
-      {season.name} is live · IIITDM Jabalpur
-    </span>
+      {season.name} is live
+      {!season.frozen && (
+        <>
+          <span aria-hidden>·</span>
+          Next round in <NextRound frozen={false} compact />
+        </>
+      )}
+    </p>
   );
 }
 
 async function HeroActions() {
   const signedIn = (await getUserId()) !== null;
   return (
-    <div className={styles.actions}>
+    <div className={styles.heroActions}>
       {signedIn ? <ButtonLink href="/me">Upload a bot</ButtonLink> : <SignInButton next="/me" />}
-      <ButtonLink href="/docs/getting-started" variant="ghost">
-        Read the rules
-      </ButtonLink>
+      <Link href="/docs/getting-started">Read the rules</Link>
     </div>
   );
 }
@@ -85,59 +86,32 @@ export default function Home() {
       <SmoothScroll />
       <HomeMotion />
 
-      {/* Hero: centred, light, one action; the live arena as the product shot. */}
+      {/* Hero: an editorial masthead. Live status, the name, one line of pitch, the board. */}
       <section className={styles.hero} data-hero>
-        <PixelField />
-        <div className={styles.heroCopy} data-parallax="-60">
-          <LoadBoundary what="the season" quiet>
-            <Suspense fallback={<span className={styles.pill}>&nbsp;</span>}>
-              <SeasonPill />
-            </Suspense>
-          </LoadBoundary>
-          <Reveal as="h1" lines className={styles.title}>
-            Write a bot.
-            <br />
-            Take the <span className={styles.pixelWord}>board.</span>
-          </Reveal>
-          <p className={styles.lede}>
-            Upload a Python agent. Every 15 minutes it plays territory capture against four others. Elo decides
-            who&apos;s on top when the season ends.
-          </p>
-          <Suspense fallback={<div style={{ height: 44 }} />}>
-            <HeroActions />
+        <LoadBoundary what="the season" quiet>
+          <Suspense fallback={<p className={styles.status}>&nbsp;</p>}>
+            <SeasonStatus />
           </Suspense>
-        </div>
-
-        <div className={styles.window} data-boot-arena data-tilt="-2">
-          <div className={styles.windowBar}>
-            <span className={styles.dots} aria-hidden>
-              <i />
-              <i />
-              <i />
+        </LoadBoundary>
+        <h1 className={styles.word} aria-label="Papersseum">
+          {[..."Papersseum"].map((ch, i) => (
+            <span key={i} aria-hidden style={{ animationDelay: `${120 + i * 45}ms` }}>
+              {ch}
             </span>
-            <span>arena · season 1 · replay</span>
-            <span className={styles.liveTag}>LIVE</span>
+          ))}
+        </h1>
+        <div className={styles.heroBody}>
+          <div className={styles.heroIntro}>
+            <p className={styles.heroLede}>
+              Write a Python bot. Every 15 minutes it plays four others for territory, and Elo keeps the score.
+            </p>
+            <Suspense fallback={<div style={{ height: 40 }} />}>
+              <HeroActions />
+            </Suspense>
           </div>
-          <div className={styles.windowBody}>
-            <aside className={styles.seats}>
-              <p>Seats</p>
-              <ol>
-                {SEATS.map((name, i) => (
-                  <li key={name}>
-                    <BotCharacter genome={genomeFromSeed(name)} size={28} accent={PLAYER_COLORS[i]} state="idle" label="" />
-                    <span>{name.replace(/^house_/, "")}</span>
-                    <i style={{ background: PLAYER_COLORS[i] }} aria-hidden />
-                  </li>
-                ))}
-              </ol>
-              <Link href="/matches" className={styles.seatsLink}>
-                Watch real matches →
-              </Link>
-            </aside>
-            <figure className={`board ${styles.arena}`}>
-              <BoardReplay />
-            </figure>
-          </div>
+          <figure className={`board ${styles.plate}`}>
+            <BoardReplay />
+          </figure>
         </div>
       </section>
 

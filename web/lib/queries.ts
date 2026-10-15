@@ -6,6 +6,8 @@ import type { SeasonDates } from "@/lib/season-phase";
 import type { SeatRow } from "@/lib/stats/scorecards";
 import type { Notification } from "@/lib/notifications";
 import { callRpc } from "@/lib/server/rpc";
+import { DEV_PERSONAS, devPersona, personaForUser } from "@/lib/dev-auth";
+import { devBot, devHistory, devNotifications, devSubmissions, isDevBotId } from "@/lib/dev-fixtures";
 
 // Every read throws on failure so the nearest <LoadBoundary> shows
 // "Couldn't load …". Details go to the server log only.
@@ -69,6 +71,8 @@ export async function getSeasonDates(): Promise<SeasonDates> {
 }
 
 export async function getProfileHandle(userId: string): Promise<string | null> {
+  const persona = personaForUser(userId);
+  if (persona) return DEV_PERSONAS[persona].handle;
   const supabase = await createClient();
   const row = checkMaybe("your profile", await supabase.from("profiles").select("handle").eq("id", userId).maybeSingle());
   return row?.handle ?? null;
@@ -312,6 +316,8 @@ export async function getBotHistory(botId: string, limit: number): Promise<Histo
 export type MyBot = { id: string; name: string; banned: boolean; activeVersion: number | null; rank: number | null };
 
 export async function getMyBot(userId: string): Promise<MyBot | null> {
+  const persona = personaForUser(userId);
+  if (persona) return devBot(persona);
   const supabase = await createClient();
   const bot = checkMaybe(
     "your bot",
@@ -350,6 +356,7 @@ function parseViolations(raw: unknown): Violation[] {
 }
 
 export async function getMySubmissions(botId: string): Promise<MySubmission[]> {
+  if (isDevBotId(botId)) return devSubmissions(botId);
   const supabase = await createClient();
   const rows = check(
     "your uploads",
@@ -388,6 +395,7 @@ async function readAllPages<T>(
 // Every finished match this bot played, with the other seats, oldest data first.
 // Feeds versionScorecards and milestones.
 export async function getSubmissionHistory(botId: string): Promise<SeatRow[]> {
+  if (isDevBotId(botId)) return devHistory(botId);
   const supabase = await createClient();
   const mine = await readAllPages("this bot's matches", (from, to) =>
     supabase
@@ -449,6 +457,8 @@ type NotificationRow = {
 // A10: reads through my_notifications until the notifications table ships and
 // database.types.ts is regenerated; then this can select the table directly.
 export async function getNotifications(limit = 30): Promise<{ items: Notification[]; available: boolean; error: string | null }> {
+  const persona = await devPersona();
+  if (persona) return { items: devNotifications(persona).slice(0, limit), available: true, error: null };
   const r = await callRpc<NotificationRow[] | null>(await createClient(), "my_notifications", { p_limit: limit });
   if (!r.ok) {
     if (r.reason === "unavailable") return { items: [], available: false, error: null };
