@@ -11,6 +11,7 @@ import argparse
 import sys
 from collections import defaultdict
 
+from psycopg import errors
 from psycopg.types.json import Jsonb
 
 from papersseum.rating import final_ranking
@@ -76,7 +77,12 @@ def main(argv=None):
     for s in standings:
         print(f"{s['rank']:>4}  {s['name']:<32} {s['strength']:>9.3f} {s['matches']:>7}")
     if args.write:
-        record(conn, args.round, standings)
+        try:
+            record(conn, args.round, standings)
+        except errors.UndefinedFunction:
+            print("not recorded: internal.record_final_standings isn't deployed yet (ask A11). "
+                  "The table above is the result; run again with --write once it is.", file=sys.stderr)
+            return 3
         print(f"recorded {len(standings)} standings for round {args.round}")
     return 0
 

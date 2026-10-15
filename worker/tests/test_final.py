@@ -89,3 +89,17 @@ def test_main_prints_and_writes(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "alpha" in out and "recorded 3 standings for round 5" in out
     assert conn.recorded[0] == 5
+
+
+def test_main_exits_3_when_the_function_is_not_deployed(monkeypatch, capsys):
+    class Undeployed(FakeConn):
+        def execute(self, sql, params=()):
+            if "record_final_standings" in sql:
+                raise final.errors.UndefinedFunction("function internal.record_final_standings does not exist")
+            return super().execute(sql, params)
+
+    monkeypatch.setattr(final.db, "connect", lambda: Undeployed(seats=SEATS))
+    assert final.main(["--round", "5", "--write"]) == 3
+    captured = capsys.readouterr()
+    assert "alpha" in captured.out
+    assert "isn't deployed yet (ask A11)" in captured.err
