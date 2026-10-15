@@ -41,6 +41,8 @@ def handle_match(conn, job):
             "deaths": score_of[slot]["deaths"],
             "strikes": result["strikes"].get(slot, 0),
             "crashed": result["crashed"].get(slot, False),
+            "status": result["seats"][slot]["status"],
+            "error": result["seats"][slot]["error"],
             "score": blended[slot],
             "elo_after": elo_after[slot],
         } for slot, *_ in seats]

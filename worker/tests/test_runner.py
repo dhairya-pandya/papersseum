@@ -129,3 +129,9 @@ def test_slow_bot_gets_strikes(short_matches, tmp_path):
     res = runner.play(5, with_upload(1, write(tmp_path, src)))
     assert res["strikes"].get(1, 0) > 0
     assert res["crashed"] == {}
+
+
+def test_play_reports_every_seat_status():
+    res = runner.play(7, [dict(p) for p in BUILTIN_LOBBY])
+    assert set(res["seats"]) == {0, 1, 2, 3, 4}
+    assert all(s == {"status": "ok", "error": None} for s in res["seats"].values())

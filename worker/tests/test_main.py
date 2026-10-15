@@ -69,4 +69,28 @@ def test_match_report_has_one_entry_per_seat(monkeypatch, calls):
     winner = next(p for p in players if p["placement"] == 1)
     loser = next(p for p in players if p["placement"] == 5)
     assert winner["elo_after"] > 1000 > loser["elo_after"]
-    assert set(players[0]) == {"slot", "placement", "coverage", "deaths", "strikes", "crashed", "score", "elo_after"}
+    assert set(players[0]) == {"slot", "placement", "coverage", "deaths", "strikes", "crashed", "score", "elo_after",
+                                "status", "error"}
+
+
+def test_match_payload_carries_seat_status(monkeypatch, calls):
+    job = {"job_id": 8, "kind": "match", "match_id": 9, "seed": 7,
+           "players": [dict(p, storage_path=None, sha256=None) for p in BUILTIN_LOBBY]}
+    monkeypatch.setattr(db, "claim_job", lambda conn: job)
+    monkeypatch.setattr(storage, "upload_replay", lambda match_id, data: f"{match_id}.jsonl.gz")
+    monkeypatch.setattr(runner, "play", lambda seed, players: {
+        "scores": [{"pid": i, "coverage": 10.0, "time_avg_coverage": 10.0, "deaths": 0} for i in range(5)],
+        "placements": [0, 1, 2, 3, 4], "action_log": [], "strikes": {}, "crashed": {2: True},
+        "seats": {i: {"status": "crashed" if i == 2 else "ok", "error": "boom" if i == 2 else None}
+                  for i in range(5)},
+        "replay": b"",
+    })
+    sent = {}
+    monkeypatch.setattr(db, "finish_match", lambda conn, job_id, match_id, compute, path: sent.update(
+        players=compute([(i, f"b{i}", 1500.0, 0) for i in range(5)])))
+    assert main.run_one(None) is True
+    assert calls == []
+    seat2 = next(p for p in sent["players"] if p["slot"] == 2)
+    assert seat2["status"] == "crashed" and seat2["error"] == "boom" and seat2["crashed"] is True
+    seat0 = next(p for p in sent["players"] if p["slot"] == 0)
+    assert seat0["status"] == "ok" and seat0["error"] is None
