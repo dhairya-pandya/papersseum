@@ -25,7 +25,7 @@ export const PART_COUNTS = {
 
 export const PART_NAMES = {
   head: ["square", "round", "tall", "wide", "notched", "dome"],
-  eyes: ["dots", "visor", "cyclops", "wide", "sleepy", "cross"],
+  eyes: ["dots", "visor", "cyclops", "wide", "sleepy", "chevron"],
   antenna: ["none", "stalk", "twin", "dish", "spike"],
   mouth: ["none", "line", "grille", "grin"],
   pattern: ["solid", "stripe", "checker", "plus"],

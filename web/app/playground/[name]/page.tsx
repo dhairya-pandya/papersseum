@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CharactersPlayground } from "./characters-playground";
+import { ForgePlayground } from "./forge-playground";
 
 // Dev-only and never prerendered for real, so a blocking render is fine here.
 export const instant = false;
@@ -8,7 +9,7 @@ export const instant = false;
 export const metadata: Metadata = { title: "Playground", robots: { index: false, follow: false } };
 
 // Dev-only review pages. Each entry is one surface under design.
-const ENTRIES = { characters: CharactersPlayground } as const;
+const ENTRIES = { characters: CharactersPlayground, forge: ForgePlayground } as const;
 
 const isEntry = (name: string): name is keyof typeof ENTRIES => Object.hasOwn(ENTRIES, name);
 

@@ -118,7 +118,6 @@ async function MyBotContent() {
 export default function MePage() {
   return (
     <>
-      <h1>Your bot</h1>
       <LoadBoundary what="your bot">
         <Suspense fallback={<Placeholder lines={6} />}>
           <MyBotContent />
