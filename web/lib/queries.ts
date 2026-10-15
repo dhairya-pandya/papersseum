@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { intervalMinutes } from "@/lib/format";
 import type { Database } from "@/lib/database.types";
+import type { SeasonDates } from "@/lib/season-phase";
 
 // Every read throws on failure so the nearest <LoadBoundary> shows
 // "Couldn't load …". Details go to the server log only.
@@ -54,6 +55,14 @@ export async function getSeason(): Promise<Season> {
     domain: row.allowed_email_domain,
     cooldownMinutes: intervalMinutes(String(row.submission_cooldown)),
   };
+}
+
+// A8: once opens_at, closes_at and final_at ship and database.types.ts is regenerated,
+// add them to this select and map them to opensAt, closesAt and finalAt.
+export async function getSeasonDates(): Promise<SeasonDates> {
+  const supabase = await createClient();
+  const row = check("the season dates", await supabase.from("season").select("frozen").eq("id", 1).single());
+  return { opensAt: null, closesAt: null, finalAt: null, frozen: row.frozen };
 }
 
 export async function getProfileHandle(userId: string): Promise<string | null> {
