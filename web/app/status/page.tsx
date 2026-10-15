@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { CellLoader } from "@/components/brand/cell-loader";
 import { Status, type StatusTone } from "@/components/ui/status";
-import { relativeTime, shortDateTime } from "@/lib/format";
+import { relativeTime, shortDateTime } from "@/features/ladder/format";
 import { loadArenaStatus, type ArenaStatus } from "@/lib/server/arena-status";
 import styles from "./status.module.css";
 

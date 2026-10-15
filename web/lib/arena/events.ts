@@ -1,4 +1,4 @@
-import { OUTSIDE, headsAt, type Replay } from "@/lib/replay-format";
+import { OUTSIDE, headsAt, type Replay } from "@/features/replay/replay-format";
 
 export type ArenaEvent = { frame: number; kind: "death" | "capture" | "lead"; slot: number; cells?: number };
 

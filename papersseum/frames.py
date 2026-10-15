@@ -8,7 +8,7 @@ n*(u16 cell index, u8 value).
 Cell byte: 0xFE outside the arena, else low nibble = owner (0-4, 15 none),
 high nibble = trail (0-4, 15 none); 0xFF is an empty cell.
 
-The browser runs this module in Pyodide (web/workers/engine.worker.ts), one
+The browser runs this module in Pyodide (web/public/engine/worker.mjs), one
 batch at a time so a run can be cancelled between batches.
 """
 
@@ -20,7 +20,7 @@ import numpy as np
 import papersseum.constants as C
 from papersseum.engine import Engine
 from papersseum.geometry import arena_mask
-from papersseum.replay_io import loads_replay
+from papersseum.replay_io import MAX_REPLAY_BYTES, ReplayTooLarge, loads_replay
 
 OUTSIDE = 0xFE
 MAX_DECISIONS = C.TOTAL_TICKS // C.STEP_PER_DECISION       # 1800
@@ -139,6 +139,8 @@ def open_replay(data):
     Raises ValueError with a reason a person can read."""
     try:
         rep = loads_replay(bytes(data))
+    except ReplayTooLarge as e:
+        raise ValueError(f"it is over {MAX_REPLAY_BYTES // 2**20} MB once unpacked") from e
     except Exception as e:
         raise ValueError("it could not be read as a replay file") from e
     if not isinstance(rep, dict):

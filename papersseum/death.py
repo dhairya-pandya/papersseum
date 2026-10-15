@@ -1,5 +1,5 @@
 import papersseum.constants as C
-from papersseum.state import recount_areas
+from papersseum.state import recount_areas, consolidate
 from papersseum.trail import is_outside_own_land
 
 
@@ -15,16 +15,22 @@ def classify_entry(state, pid, nr, nc):
 
 
 def kill(state, pid, killer=None):
-    """Kill player `pid`. If `killer` is given (and is a live, different player),
-    the victim's territory is transferred to the killer; otherwise it becomes
-    neutral. The victim's trail is always erased."""
+    """Kill player `pid`. If `killer` is given (and is a live, different player), the killer
+    takes the victim's land and the victim's trail cells that lay on neutral ground, but only
+    what ends up joined to the killer's own land: a bot's land is always one connected mass, so
+    the rest becomes neutral. The victim's trail is always erased."""
     p = state.players[pid]
+    takes = killer is not None and killer != pid and state.players[killer].alive
+    before = state.owner == killer if takes else None
+    claimed = [(r, c) for (r, c) in p.trail_cells if state.owner[r, c] == -1] if takes else []
     for (r, c) in p.trail_cells:
         if state.trail[r, c] == pid:
             state.trail[r, c] = -1
     state.trail[state.trail == pid] = -1
-    if killer is not None and killer != pid and state.players[killer].alive:
+    if takes:
         state.owner[state.owner == pid] = killer
+        for r, c in claimed:
+            state.owner[r, c] = killer
         state.players[killer].boost_timer = C.KILL_BOOST_TICKS   # reward the kill
     else:
         state.owner[state.owner == pid] = -1
@@ -34,6 +40,8 @@ def kill(state, pid, killer=None):
     p.respawn_timer = C.RESPAWN_DELAY_TICKS
     p.boost_timer = 0
     recount_areas(state)
+    if takes:
+        consolidate(state, killer, before)
 
 
 def is_laying_trail(state, pid):
@@ -72,3 +80,47 @@ def resolve_headon(state, moves):
     for pid in sorted(killed):
         kill(state, pid, killer=killer_of.get(pid))
     return killed
+
+
+def resolve_cell_conflicts(state, moves):
+    """One bot per cell. Drops from `moves` every move that would leave two live bots on one cell.
+
+    Head-ons between two trail-drawing bots were settled by `resolve_headon` (the smaller dies).
+    What is left is a conflict nobody dies in: two bots heading for the same cell, a swap, or a
+    bot stepping onto one that is staying put. A bot that is staying put keeps its cell. Between
+    two movers the bigger bot (ties: the lower seat) moves in, and the other waits a tick. A bot
+    that has to wait becomes a staying-put bot itself, so this repeats until nothing clashes.
+    """
+    pos = {p.pid: (p.r, p.c) for p in state.players if p.alive}
+    dest = {pid: moves.get(pid, pos[pid]) for pid in pos}
+    waiting = set()
+
+    def priority(pid):
+        return (state.area[pid], -pid)
+
+    changed = True
+    while changed:
+        changed = False
+        by_cell = {}
+        for pid in sorted(pos):
+            by_cell.setdefault(dest[pid], []).append(pid)
+        for pids in by_cell.values():
+            if len(pids) < 2:
+                continue
+            stayers = [pid for pid in pids if dest[pid] == pos[pid]]
+            winner = stayers[0] if stayers else max(pids, key=priority)
+            for pid in pids:
+                if pid != winner:
+                    dest[pid] = pos[pid]
+                    waiting.add(pid)
+                    changed = True
+        for a in sorted(pos):                                   # two movers swapping cells
+            for b in sorted(pos):
+                if a < b and dest[a] != pos[a] and dest[a] == pos[b] and dest[b] == pos[a]:
+                    loser = min((a, b), key=priority)
+                    dest[loser] = pos[loser]
+                    waiting.add(loser)
+                    changed = True
+    for pid in waiting:
+        moves.pop(pid, None)
+    return waiting

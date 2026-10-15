@@ -7,8 +7,8 @@ import { Placeholder } from "@/components/placeholder";
 import { ButtonLink } from "@/components/ui/button";
 import { characterFor, signatureColor } from "@/lib/character/for-bot";
 import { requireMyBot } from "@/lib/me";
-import { getProfileHandle } from "@/lib/queries";
-import { safeNext } from "@/lib/redirect";
+import { getProfileHandle } from "@/features/ladder/queries";
+import { safeNext } from "@/features/auth/redirect";
 import styles from "./welcome.module.css";
 
 export const metadata: Metadata = { title: "Welcome", robots: { index: false } };

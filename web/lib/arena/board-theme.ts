@@ -1,4 +1,4 @@
-import type { Theme } from "@/lib/replay-format";
+import type { Theme } from "@/features/replay/replay-format";
 
 // The board follows the site theme: an explicit data-theme on <html> wins,
 // otherwise the system setting.

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { BoardReplay } from "@/components/board-replay";
+import { BoardReplay } from "@/features/replay/components/board-replay";
 import { BotCharacter } from "@/components/character/bot-character";
-import { NextRound } from "@/components/next-round";
+import { NextRound } from "@/features/ladder/components/next-round";
 import { ButtonLink } from "@/components/ui/button";
 import { genomeFromSeed } from "@/lib/character/genome";
-import { PLAYER_COLORS } from "@/lib/colors";
+import { PLAYER_COLORS } from "@/features/ladder/colors";
 import { SEASON, SEATS, shortName, type HeroProps } from "./fixtures";
 import styles from "./masthead.module.css";
 

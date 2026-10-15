@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { saveAppearance, type ActionState } from "@/app/me/actions";
+import { saveAppearance, type ActionState } from "@/features/upload/actions";
 import { BotCharacter } from "@/components/character/bot-character";
 import { Button } from "@/components/ui/button";
 import {

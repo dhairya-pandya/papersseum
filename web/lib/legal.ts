@@ -9,43 +9,6 @@ export const LEGAL = {
 
 export type LegalSection = { heading: string; body: string[] };
 
-export const PRIVACY: LegalSection[] = [
-  {
-    heading: "What we store",
-    body: [
-      "When you sign in with Google we store your Google account email address and display name.",
-      "When you upload a bot we store the Python file, its version history and the result of every check it went through.",
-      "When your bot plays we store each match: the seed, the actions, the finishing order and the rating changes.",
-    ],
-  },
-  {
-    heading: "Who can see what",
-    body: [
-      "Bot names, ratings, match results and replays are public. Anyone can see them without signing in.",
-      "Your uploaded code is private. Only the organisers and the match worker can read it, and you cannot download it back.",
-      "Your email address is never shown on the site. The organisers can see it so they can contact you about the competition.",
-    ],
-  },
-  {
-    heading: "Email",
-    body: [
-      "Email notifications are off unless you turn them on in your settings. You can turn them off again at any time.",
-      "Everything we would email you also appears in your inbox on the site.",
-    ],
-  },
-  {
-    heading: "How long we keep it",
-    body: [
-      "We keep your data until the organisers delete the season's data after the competition ends.",
-      `To have your account and bots deleted sooner, write to ${LEGAL.contact}.`,
-    ],
-  },
-  {
-    heading: "Who runs this",
-    body: [`Papersseum is run by ${LEGAL.organiser}. Questions about your data go to ${LEGAL.contact}.`],
-  },
-];
-
 export const TERMS: LegalSection[] = [
   {
     heading: "Taking part",

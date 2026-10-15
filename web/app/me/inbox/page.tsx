@@ -5,10 +5,10 @@ import { Suspense } from "react";
 import { MarkRead } from "@/components/me/mark-read";
 import styles from "@/components/me/me.module.css";
 import { Placeholder } from "@/components/placeholder";
-import { relativeTime } from "@/lib/format";
+import { relativeTime } from "@/features/ladder/format";
 import { requireMyBot } from "@/lib/me";
 import { describeNotification } from "@/lib/notifications";
-import { getNotifications } from "@/lib/queries";
+import { getNotifications } from "@/features/ladder/queries";
 
 export const metadata: Metadata = { title: "Inbox" };
 

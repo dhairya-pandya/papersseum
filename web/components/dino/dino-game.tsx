@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { compose } from "@/lib/character/compose";
 import { genomeFromSeed, type BotGenome } from "@/lib/character/genome";
-import { PLAYER_COLORS } from "@/lib/colors";
+import { PLAYER_COLORS } from "@/features/ladder/colors";
 import styles from "./dino-game.module.css";
 
 // A Chrome-dino style runner for the 404 page. Our pixel bot runs along the

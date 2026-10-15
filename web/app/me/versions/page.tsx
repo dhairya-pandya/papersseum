@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { setActiveSubmission } from "@/app/me/actions";
+import { setActiveSubmission } from "@/features/upload/actions";
 import { ActionForm } from "@/components/me/action-form";
 import styles from "@/components/me/me.module.css";
 import { Placeholder } from "@/components/placeholder";
-import { SUBMISSION_STATUS, percent, shortDateTime } from "@/lib/format";
+import { SUBMISSION_STATUS, percent, shortDateTime } from "@/features/ladder/format";
 import { requireMyBot } from "@/lib/me";
-import { getMySubmissions, getSubmissionHistory } from "@/lib/queries";
+import { getMySubmissions, getSubmissionHistory } from "@/features/ladder/queries";
 import { versionScorecards } from "@/lib/stats/scorecards";
 
 export const metadata: Metadata = { title: "Versions" };

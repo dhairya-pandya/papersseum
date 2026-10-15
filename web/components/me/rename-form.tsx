@@ -1,4 +1,4 @@
-import { renameBot } from "@/app/me/actions";
+import { renameBot } from "@/features/upload/actions";
 import { ActionForm } from "@/components/me/action-form";
 import styles from "@/components/me/me.module.css";
 

@@ -2,7 +2,7 @@
 import type { RefObject } from 'react';
 import { animate, createAnimatable, createTimeline, cubicBezier, stagger } from 'animejs';
 import { useAnimeScope } from '@/lib/anime';
-import { PLAYER_COLORS } from '@/lib/colors';
+import { PLAYER_COLORS } from '@/features/ladder/colors';
 import { bezier, durMs, STAGGER } from '@/lib/motion';
 
 export type CharacterState = 'idle' | 'working' | 'win' | 'dead' | 'still';

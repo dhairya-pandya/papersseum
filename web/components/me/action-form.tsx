@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, type ReactNode } from "react";
-import type { ActionState } from "@/app/me/actions";
+import type { ActionState } from "@/features/upload/actions";
 import { Button } from "@/components/ui/button";
 import styles from "./me.module.css";
 

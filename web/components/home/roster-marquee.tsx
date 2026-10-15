@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { BotCharacter } from "@/components/character/bot-character";
 import { characterFor, signatureColor } from "@/lib/character/for-bot";
-import { botHref } from "@/lib/links";
-import { getLeaderboard } from "@/lib/queries";
+import { botHref } from "@/features/ladder/links";
+import { getLeaderboard } from "@/features/ladder/queries";
 import styles from "./home.module.css";
 
 const MAX = 24;

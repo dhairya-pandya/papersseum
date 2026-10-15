@@ -5,12 +5,12 @@ import { Suspense } from "react";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LoadBoundary } from "@/components/load-boundary";
 import { Placeholder } from "@/components/placeholder";
-import { ReplayViewer } from "@/components/replay-viewer";
+import { ReplayViewer } from "@/features/replay/components/replay-viewer";
 import { BotTag } from "@/components/bot-tag";
-import { Swatch } from "@/components/swatch";
-import { PLAYER_COLORS } from "@/lib/colors";
-import { duration, elo, eloChange, percent, relativeTime, shortDateTime } from "@/lib/format";
-import { getMatch, replayUrl, type MatchDetail, type SeatResult } from "@/lib/queries";
+import { Swatch } from "@/features/ladder/components/swatch";
+import { PLAYER_COLORS } from "@/features/ladder/colors";
+import { duration, elo, eloChange, percent, relativeTime, shortDateTime } from "@/features/ladder/format";
+import { getMatch, replayUrl, type MatchDetail, type SeatResult } from "@/features/ladder/queries";
 
 export const metadata: Metadata = { title: "Match" };
 

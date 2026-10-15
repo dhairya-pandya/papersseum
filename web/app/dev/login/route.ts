@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DEV_AUTH_COOKIE, devAuthEnabled, isDevPersona } from "@/lib/dev-auth";
-import { safeNext } from "@/lib/redirect";
+import { safeNext } from "@/features/auth/redirect";
 
 // Dev-only fake login. /dev/login?as=player&next=/me sets the persona cookie;
 // ?as=off clears it. 404 outside `next dev`.

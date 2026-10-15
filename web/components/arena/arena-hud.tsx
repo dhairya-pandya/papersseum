@@ -2,7 +2,7 @@
 
 import { BotCharacter } from "@/components/character/bot-character";
 import { genomeFromSeed } from "@/lib/character/genome";
-import { PLAYER_COLORS } from "@/lib/colors";
+import { PLAYER_COLORS } from "@/features/ladder/colors";
 import styles from "./arena-hud.module.css";
 
 export type Hud = { frame: number; frames: number; coverage: number[] };

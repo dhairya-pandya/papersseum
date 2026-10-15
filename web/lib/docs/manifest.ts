@@ -1,5 +1,5 @@
 import manifest from "@/generated/docs/manifest.json";
-import type { TocItem } from "@/lib/learn/manifest";
+import type { TocItem } from "@/features/learn/manifest";
 
 export type DocPage = { slug: string; group: string; title: string; file: string; toc: TocItem[] };
 

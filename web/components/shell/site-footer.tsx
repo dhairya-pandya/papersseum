@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { signOut } from "@/app/auth/actions";
+import { signOut } from "@/features/auth/actions";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { LoadBoundary } from "@/components/load-boundary";
 import { SubmitButton } from "@/components/submit-button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { getSeason } from "@/lib/queries";
+import { getSeason } from "@/features/ladder/queries";
 import { getUserId } from "@/lib/supabase/server";
 import styles from "./site-footer.module.css";
 

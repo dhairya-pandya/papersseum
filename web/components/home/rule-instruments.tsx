@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { nextRoundAt } from "@/lib/format";
+import { nextRoundAt } from "@/features/ladder/format";
 import styles from "./rule-instruments.module.css";
 
 // The four limits from COMPETITION.md, each drawn as a small instrument in one slot colour.

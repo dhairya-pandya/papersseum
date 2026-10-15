@@ -3,13 +3,13 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
-import { EloLine } from "@/components/elo-line";
+import { EloLine } from "@/features/ladder/components/elo-line";
 import { LoadBoundary } from "@/components/load-boundary";
 import { Placeholder } from "@/components/placeholder";
 import { ProfileHero } from "@/components/profile-hero";
-import { elo, eloChange, percent, relativeTime, shortDate } from "@/lib/format";
-import { matchHref } from "@/lib/links";
-import { getBot, getBotHistory } from "@/lib/queries";
+import { elo, eloChange, percent, relativeTime, shortDate } from "@/features/ladder/format";
+import { matchHref } from "@/features/ladder/links";
+import { getBot, getBotHistory } from "@/features/ladder/queries";
 import { callRpc } from "@/lib/server/rpc";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,9 +25,10 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 async function BotContent({ params }: { params: PageProps<"/bots/[name]">["params"] }) {
+  const { name: raw } = await params;
   let name: string;
   try {
-    name = decodeURIComponent((await params).name);
+    name = decodeURIComponent(raw);
   } catch {
     notFound(); // malformed percent escape
   }

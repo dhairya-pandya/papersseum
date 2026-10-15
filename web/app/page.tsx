@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
-import { BoardReplay } from "@/components/board-replay";
+import { BoardReplay } from "@/features/replay/components/board-replay";
 import { BotCharacter } from "@/components/character/bot-character";
 import { CountUp } from "@/components/home/count-up";
 import { Faq } from "@/components/home/faq";
@@ -16,11 +16,11 @@ import { TickingChip } from "@/components/home/ticking-chip";
 import { LoadBoundary } from "@/components/load-boundary";
 import { Reveal } from "@/components/motion/reveal";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
-import { NextRound } from "@/components/next-round";
-import { SignInButton } from "@/components/sign-in-button";
+import { NextRound } from "@/features/ladder/components/next-round";
+import { SignInButton } from "@/features/auth/components/sign-in-button";
 import { ButtonLink } from "@/components/ui/button";
 import { genomeFromSeed } from "@/lib/character/genome";
-import { getLadderStats, getSeason } from "@/lib/queries";
+import { getLadderStats, getSeason } from "@/features/ladder/queries";
 import { getUserId } from "@/lib/supabase/server";
 
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LogoMark } from "@/components/brand/logo-mark";
-import { getProfileHandle } from "@/lib/queries";
+import { getProfileHandle } from "@/features/ladder/queries";
 import { getUserId } from "@/lib/supabase/server";
 import { Nav, ScrollEdge, StaticNav } from "./nav";
 import { PausedBanner } from "./paused-banner";

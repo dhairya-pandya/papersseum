@@ -1,7 +1,7 @@
 import { devAuthEnabled, type DevPersona } from "@/lib/dev-auth";
 import type { Notification } from "@/lib/notifications";
-import type { MyBot, MySubmission } from "@/lib/queries";
-import type { CheckProgress } from "@/lib/server/check-progress";
+import type { MyBot, MySubmission } from "@/features/ladder/queries";
+import type { CheckProgress } from "@/features/upload/check-progress";
 import type { SeatRow } from "@/lib/stats/scorecards";
 
 // Fixture data behind the dev login (lib/dev-auth.ts). Seeded, so every reload shows the

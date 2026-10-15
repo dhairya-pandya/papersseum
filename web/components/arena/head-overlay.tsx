@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { BotCharacter } from "@/components/character/bot-character";
 import { genomeFromSeed } from "@/lib/character/genome";
-import { PLAYER_COLORS } from "@/lib/colors";
+import { PLAYER_COLORS } from "@/features/ladder/colors";
 import styles from "./head-overlay.module.css";
 
 type Head = readonly [row: number, col: number] | null;

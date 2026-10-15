@@ -1,5 +1,5 @@
-import { BoardReplay } from "@/components/board-replay";
-import { NextRound } from "@/components/next-round";
+import { BoardReplay } from "@/features/replay/components/board-replay";
+import { NextRound } from "@/features/ladder/components/next-round";
 import { ButtonLink } from "@/components/ui/button";
 import { SEASON, type HeroProps } from "./fixtures";
 import styles from "./broadcast.module.css";

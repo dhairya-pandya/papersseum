@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import styles from "@/components/learn/course-map.module.css";
-import { LessonArt } from "@/components/learn/lesson-art";
-import { OpenedMark, ProgressTrack } from "@/components/learn/progress";
-import { course, type Chapter } from "@/lib/learn/manifest";
+import styles from "@/features/learn/components/course-map.module.css";
+import { LessonArt } from "@/features/learn/components/lesson-art";
+import { OpenedMark, ProgressTrack } from "@/features/learn/components/progress";
+import { course, type Chapter } from "@/features/learn/manifest";
 
 export const metadata: Metadata = {
   title: "Learn",

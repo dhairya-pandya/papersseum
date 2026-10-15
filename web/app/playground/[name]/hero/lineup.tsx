@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { BotCharacter } from "@/components/character/bot-character";
-import { NextRound } from "@/components/next-round";
+import { NextRound } from "@/features/ladder/components/next-round";
 import { genomeFromSeed } from "@/lib/character/genome";
-import { PLAYER_COLORS } from "@/lib/colors";
+import { PLAYER_COLORS } from "@/features/ladder/colors";
 import { SEASON, SEATS, shortName, type HeroProps } from "./fixtures";
 import styles from "./lineup.module.css";
 

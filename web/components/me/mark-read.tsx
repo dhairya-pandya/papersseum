@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { markNotificationsRead } from "@/app/me/actions";
+import { markNotificationsRead } from "@/features/upload/actions";
 import { Button } from "@/components/ui/button";
 import styles from "./me.module.css";
 

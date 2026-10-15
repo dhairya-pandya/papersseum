@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { setEmailOptIn } from "@/app/me/actions";
+import { setEmailOptIn } from "@/features/upload/actions";
 import { ActionForm } from "@/components/me/action-form";
 import styles from "@/components/me/me.module.css";
 import { RenameForm } from "@/components/me/rename-form";

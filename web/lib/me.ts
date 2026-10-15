@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getMyBot } from "@/lib/queries";
+import { getMyBot } from "@/features/ladder/queries";
 import { getUserId } from "@/lib/supabase/server";
 
 // The signed-in user's bot, or a redirect to sign-in that comes back to `next`.
