@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { EloLine } from "@/components/elo-line";
-import { LiveRefresh } from "@/components/live-refresh";
 import { LoadBoundary } from "@/components/load-boundary";
 import { Placeholder } from "@/components/placeholder";
+import { ProfileHero } from "@/components/profile-hero";
 import { elo, eloChange, percent, relativeTime, shortDate } from "@/lib/format";
 import { matchHref } from "@/lib/links";
 import { getBot, getBotHistory } from "@/lib/queries";
@@ -45,18 +46,17 @@ async function BotContent({ params }: { params: PageProps<"/bots/[name]">["param
 
   return (
     <>
-      <h1>{bot.name}</h1>
-      <p className="muted small" style={{ marginTop: 4 }}>
+      <ProfileHero name={bot.name} rank={bot.rank}>
         {bot.isHouse ? "House bot" : `Owned by ${bot.owner ?? "a deleted account"}`}
         {bot.activeVersion && bot.activeSince && ` · version ${bot.activeVersion}, active since ${shortDate(bot.activeSince)}`}
-      </p>
+      </ProfileHero>
       {bot.activeVersion === null && !bot.banned && (
         <p className="muted small">No version is playing on the ladder yet.</p>
       )}
       {bot.banned && <p className="notice" style={{ marginTop: 16 }}>This bot is banned.</p>}
 
       <div className="stats">
-        <Stat label="Rank" value={bot.rank ?? "—"} />
+        <Stat label="Rank" value={bot.rank ?? "n/a"} />
         <Stat label="Rating" value={elo(bot.rating)} />
         <Stat
           label="Elo"
@@ -95,10 +95,10 @@ async function BotContent({ params }: { params: PageProps<"/bots/[name]">["param
                   return (
                     <tr key={h.matchId}>
                       <td><Link href={matchHref(h.matchId)}>{h.matchId}</Link></td>
-                      <td className="muted">{h.finishedAt ? relativeTime(h.finishedAt) : "—"}</td>
-                      <td className="num">{h.placement ?? "—"}</td>
+                      <td className="muted">{h.finishedAt ? relativeTime(h.finishedAt) : "n/a"}</td>
+                      <td className="num">{h.placement ?? "n/a"}</td>
                       <td className="num">{percent(h.coverage)}</td>
-                      <td className={`num ${change && change.tone !== "none" ? change.tone : "muted"}`}>{change?.text ?? "—"}</td>
+                      <td className={`num ${change && change.tone !== "none" ? change.tone : "muted"}`}>{change?.text ?? "n/a"}</td>
                     </tr>
                   );
                 })}
@@ -107,7 +107,7 @@ async function BotContent({ params }: { params: PageProps<"/bots/[name]">["param
           </div>
         </>
       )}
-      <LiveRefresh table="bots" filter={`id=eq.${bot.id}`} />
+      <AutoRefresh />
     </>
   );
 }
