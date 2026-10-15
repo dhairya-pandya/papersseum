@@ -4,6 +4,7 @@
     papersseum validate my_agent.py
     papersseum pack model.pt --into my_agent.py
     papersseum render replay.jsonl out.mp4
+    papersseum report replay.jsonl
     papersseum version
 """
 
@@ -99,6 +100,23 @@ def cmd_render(args):
     data = load_replay(args.replay)
     render_replay_mp4(data["seed"], data["action_log"], args.out)
     print(f"wrote {args.out} from seed {data['seed']}")
+    return 0
+
+
+def cmd_report(args):
+    import json
+    from papersseum.replay_io import load_replay
+    from papersseum.report import match_report
+    rep = load_replay(args.replay)
+    r = match_report(rep["seed"], rep["action_log"])
+    if args.json:
+        print(json.dumps(r))
+        return 0
+    print(f"{r['decisions']} decisions")
+    print("slot  kills  deaths  final   peak")
+    for s in r["seats"]:
+        print(f"{s['slot']:>4}  {len(s['kills']):>5}  {len(s['deaths']):>6}  "
+              f"{s['final_coverage']:>5.1%}  {s['peak_coverage']:>5.1%}")
     return 0
 
 
@@ -220,6 +238,11 @@ def build_parser():
     rn.add_argument("replay", help="path to replay.jsonl (seed + action_log)")
     rn.add_argument("out", help="output .mp4 path")
     rn.set_defaults(func=cmd_render)
+
+    rp = sub.add_parser("report", help="kills, deaths and coverage per seat from a replay")
+    rp.add_argument("replay", help="path to replay.jsonl or replay.jsonl.gz")
+    rp.add_argument("--json", action="store_true", help="print the full report as JSON")
+    rp.set_defaults(func=cmd_report)
 
     nw = sub.add_parser("new", help="write a starter agent file")
     nw.add_argument("path", nargs="?", default="my_agent.py", help="output path (default my_agent.py)")
