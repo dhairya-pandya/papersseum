@@ -7,7 +7,7 @@ import { safeNext } from "@/features/auth/redirect";
 export function GET(request: NextRequest) {
   if (!devAuthEnabled()) return new NextResponse(null, { status: 404 });
   const as = request.nextUrl.searchParams.get("as");
-  const next = safeNext(request.nextUrl.searchParams.get("next"), as === "off" ? "/" : "/me");
+  const next = safeNext(request.nextUrl.searchParams.get("next"), as === "off" ? "/" : as === "organiser" ? "/admin" : "/me");
   // The newcomer persona stands in for a first sign-in, so it lands on Welcome like one.
   const target = as === "newcomer" ? `/welcome?next=${encodeURIComponent(next)}` : next;
   const response = NextResponse.redirect(new URL(target, request.url));

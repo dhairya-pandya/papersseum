@@ -15,6 +15,7 @@ const BOTS: Record<DevPersona, MyBot | null> = {
   newcomer: { id: bot(1), name: "23bcs101", banned: false, activeVersion: null, rank: null },
   player: { id: bot(2), name: "ash_bot", banned: false, activeVersion: 3, rank: 12 },
   banned: { id: bot(3), name: "rule_bender", banned: true, activeVersion: 1, rank: null },
+  organiser: null, // organisers run the season; they needn't have a bot
 };
 
 const hoursAgo = (h: number) => new Date(Date.UTC(2026, 9, 15, 12) - h * 3_600_000).toISOString();
@@ -100,6 +101,7 @@ const NOTIFICATIONS: Record<DevPersona, Notification[]> = {
     { id: 2, kind: "submission_passed", payload: { version: 2 }, createdAt: hoursAgo(70), readAt: hoursAgo(60) },
   ],
   banned: [{ id: 7, kind: "submission_passed", payload: { version: 1 }, createdAt: hoursAgo(48), readAt: null }],
+  organiser: [],
 };
 
 export const devBot = (p: DevPersona) => BOTS[p];

@@ -11,6 +11,7 @@ export const DEV_PERSONAS = {
   newcomer: { label: "First sign-in, nothing uploaded", userId: "00000000-0000-4000-8000-00000000d001", handle: "23bcs101" },
   player: { label: "Player with a bot, 3 versions", userId: "00000000-0000-4000-8000-00000000d002", handle: "ashutosh" },
   banned: { label: "Player whose bot is banned", userId: "00000000-0000-4000-8000-00000000d003", handle: "rulebender" },
+  organiser: { label: "Organiser, opens the admin panel", userId: "00000000-0000-4000-8000-00000000d004", handle: "organiser" },
 } as const;
 
 export type DevPersona = keyof typeof DEV_PERSONAS;
