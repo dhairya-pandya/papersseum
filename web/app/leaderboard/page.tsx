@@ -21,7 +21,7 @@ export default function LeaderboardPage() {
         <div>
           <h1>Leaderboard</h1>
           <p className="muted small">
-            Ranked by rating: Elo minus twice its uncertainty, so a bot with few games can&apos;t top the table by luck.
+            Ranked by rating: Elo minus twice its uncertainty, so a bot with few games can&apos;t top the table by luck. <abbr title="Provisional">P</abbr> marks a rating from under 10 games.
           </p>
           <AutoRefresh stamp />
         </div>
