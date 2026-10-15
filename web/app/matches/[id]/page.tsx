@@ -6,9 +6,10 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { LoadBoundary } from "@/components/load-boundary";
 import { Placeholder } from "@/components/placeholder";
 import { ReplayViewer } from "@/components/replay-viewer";
+import { BotTag } from "@/components/bot-tag";
 import { Swatch } from "@/components/swatch";
+import { PLAYER_COLORS } from "@/lib/colors";
 import { duration, elo, eloChange, percent, relativeTime, shortDateTime } from "@/lib/format";
-import { botHref } from "@/lib/links";
 import { getMatch, replayUrl, type MatchDetail, type SeatResult } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Match" };
@@ -16,8 +17,14 @@ export const metadata: Metadata = { title: "Match" };
 function BotName({ seat }: { seat: SeatResult }) {
   return (
     <>
-      <Swatch slot={seat.slot} />
-      {seat.name ? <Link href={botHref(seat.name)}>{seat.name}</Link> : <span className="muted">deleted bot</span>}
+      {seat.name ? (
+        <BotTag name={seat.name} accent={PLAYER_COLORS[seat.slot]} />
+      ) : (
+        <>
+          <Swatch slot={seat.slot} />
+          <span className="muted">deleted bot</span>
+        </>
+      )}
       {seat.isHouse && <span className="muted small"> house</span>}
     </>
   );
@@ -25,7 +32,7 @@ function BotName({ seat }: { seat: SeatResult }) {
 
 function EloCell({ seat }: { seat: SeatResult }) {
   const change = eloChange(seat.eloBefore, seat.eloAfter);
-  if (!change) return <>—</>;
+  if (!change) return <>n/a</>;
   return (
     <>
       {elo(seat.eloBefore)} → {elo(seat.eloAfter)}{" "}
@@ -52,11 +59,11 @@ function Results({ match }: { match: MatchDetail }) {
         <tbody>
           {match.seats.map((s) => (
             <tr key={s.slot}>
-              <td>{s.placement ?? "—"}</td>
+              <td>{s.placement ?? "n/a"}</td>
               <td className="seat"><BotName seat={s} /></td>
               <td className="num">{percent(s.coverage)}</td>
-              <td className="num">{s.deaths ?? "—"}</td>
-              <td className="num">{s.strikes ?? "—"}</td>
+              <td className="num">{s.deaths ?? "n/a"}</td>
+              <td className="num">{s.strikes ?? "n/a"}</td>
               <td className={s.crashed ? undefined : "muted"}>{s.crashed ? "crashed" : "finished"}</td>
               <td className="num"><EloCell seat={s} /></td>
             </tr>

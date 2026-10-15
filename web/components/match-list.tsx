@@ -1,14 +1,22 @@
 import Link from "next/link";
+import { BotTag } from "@/components/bot-tag";
 import { Swatch } from "@/components/swatch";
+import { PLAYER_COLORS } from "@/lib/colors";
 import { MATCH_STATUS, clockTime, nextRoundAt, relativeTime } from "@/lib/format";
-import { botHref, matchHref } from "@/lib/links";
+import { matchHref } from "@/lib/links";
 import { getMatches, type SeatSummary } from "@/lib/queries";
 
 function Seats({ seats }: { seats: SeatSummary[] }) {
   return seats.map((s) => (
     <span key={s.slot} className="seat">
-      <Swatch slot={s.slot} />
-      {s.name ? <Link href={botHref(s.name)}>{s.name}</Link> : <span className="muted">deleted bot</span>}
+      {s.name ? (
+        <BotTag name={s.name} accent={PLAYER_COLORS[s.slot]} size={20} />
+      ) : (
+        <>
+          <Swatch slot={s.slot} />
+          <span className="muted">deleted bot</span>
+        </>
+      )}
       {s.crashed && <span className="muted"> (crashed)</span>}
     </span>
   ));
