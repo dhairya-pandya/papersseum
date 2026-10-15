@@ -12,6 +12,10 @@ import {
 } from "@/features/replay/replay-format";
 import { parseResult, seatNames, verdict, verdictText, type ExpectedSeat } from "@/features/replay/replay-verdict";
 import { MomentList, MomentMarks } from "@/features/replay/components/replay-moments";
+import { FinalBoard } from "@/features/replay/components/final-board";
+import { finalBoard } from "@/features/replay/replay-fallback";
+import { LoadBoundary } from "@/components/load-boundary";
+import styles from "./replay-viewer.module.css";
 import { eventsFrom, keyMoments, playableCells, type ArenaEvent } from "@/lib/arena/events";
 
 export type ReplaySource = { url: string } | { bytes: Uint8Array };
@@ -272,19 +276,21 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
   const ready = frames > 0;
   // The live region below holds only this message, which changes per stage, so
   // a screen reader hears each stage and the verdict but not every percent.
+  const failedBeforeStart = phase.kind === "error" && !ready;
+  // Without a playable replay, the recorded result still shows how the board ended.
+  const fallback = failedBeforeStart ? finalBoard(expected) : null;
   const status =
     phase.kind === "error"
-      ? errorText(phase, available)
+      ? errorText(phase, available) + (fallback ? " The final territory is shown instead." : "")
       : phase.kind === "done"
         ? phase.text
         : phase.kind === "fetching"
-          ? "Fetching the replay…"
+          ? "Preparing replay: fetching the file…"
           : phase.kind === "loading-engine"
-            ? "Loading the replay engine (one-time download)…"
+            ? "Preparing replay: loading the engine (one-time download)…"
             : "Computing the match…";
   const progress = phase.kind === "computing" ? ` ${frames ? Math.floor((available / frames) * 100) : 0}%` : null;
   const canRetry = phase.kind === "error" && (phase.stage === "fetch" || phase.stage === "engine");
-  const failedBeforeStart = phase.kind === "error" && !ready;
 
   return (
     <div className="replay">
@@ -303,7 +309,16 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
               <HeadOverlay width={board.width} height={board.height} heads={board.heads} names={names} still={!playing} />
             )}
           </div>
-          {!ready && <div className="replay-empty" />}
+          {!ready && (
+            <div className={styles.waiting} aria-hidden="true">
+              Preparing replay
+            </div>
+          )}
+        </div>
+      )}
+      {fallback && (
+        <div className="board">
+          <FinalBoard board={fallback} />
         </div>
       )}
       {ready && (
@@ -335,15 +350,21 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
           </span>
         </div>
       )}
-      {ready && <MomentList events={events} frame={frame} names={names} onSeek={seek} />}
-      <ul className="list-plain replay-legend">
-        {names.map((name, slot) => (
-          <li key={slot} className="seat">
-            <Swatch slot={slot} />
-            {name}
-          </li>
-        ))}
-      </ul>
+      {ready && (
+        <LoadBoundary what="the key moments">
+          <MomentList events={events} frame={frame} names={names} onSeek={seek} />
+        </LoadBoundary>
+      )}
+      {!fallback && (
+        <ul className="list-plain replay-legend">
+          {names.map((name, slot) => (
+            <li key={slot} className="seat">
+              <Swatch slot={slot} />
+              {name}
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="small replay-status">
         <span className={phase.kind === "error" ? "error-text" : "muted"}>
           <span role="status">{status}</span>
