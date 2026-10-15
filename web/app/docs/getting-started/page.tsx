@@ -64,11 +64,16 @@ papersseum eval my_agent.py --games 30           # placements, coverage and rati
         <li>
           Allowed imports: numpy, math, random, itertools, collections, functools, heapq, bisect, typing,
           dataclasses, enum, json, copy, operator, statistics, array, re, string, time, abc, fractions, decimal,
-          numbers, contextlib, papersseum and torch.
+          numbers, contextlib and papersseum.
+        </li>
+        <li>
+          torch is not available. It isn&apos;t installed in the sandbox, and the upload check rejects{" "}
+          <code>import torch</code>. Train with torch on your machine, then run the forward pass with numpy or{" "}
+          <code>papersseum.nn</code> and embed the weights in your file with <code>papersseum pack</code>.
         </li>
         <li>
           Blocked calls include, for example, <code>open</code>, <code>eval</code>, <code>exec</code>,{" "}
-          <code>getattr</code> and <code>vars</code>, and raw <code>numpy.load</code> / <code>torch.load</code>. The list
+          <code>getattr</code> and <code>vars</code>, and raw <code>numpy.load</code>. The list
           is not exhaustive. Weights files can&apos;t be uploaded through the website yet, so keep everything your agent
           needs inside the one <code>.py</code> file.
         </li>

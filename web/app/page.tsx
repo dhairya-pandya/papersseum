@@ -19,8 +19,11 @@ import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { NextRound } from "@/features/ladder/components/next-round";
 import { SignInButton } from "@/features/auth/components/sign-in-button";
 import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { genomeFromSeed } from "@/lib/character/genome";
+import { nextRoundSentence } from "@/features/ladder/format";
 import { getLadderStats, getSeason } from "@/features/ladder/queries";
+import { getRoundOutlook } from "@/features/ladder/round-outlook";
 import { getUserId } from "@/lib/supabase/server";
 
 
@@ -36,6 +39,17 @@ async function HeroActions() {
 
 async function ProofStats() {
   const [season, stats] = await Promise.all([getSeason(), getLadderStats()]);
+  const outlook = await getRoundOutlook(season.frozen);
+  if (stats.matches === 0) {
+    return (
+      <EmptyState
+        className={styles.statsEmpty}
+        title="No matches yet"
+        body={nextRoundSentence(outlook, { first: true })}
+        action={{ label: "Get started", href: "/docs/getting-started" }}
+      />
+    );
+  }
   return (
     <dl className={styles.stats}>
       <div>
@@ -52,7 +66,9 @@ async function ProofStats() {
       </div>
       <div>
         <dt>Next round</dt>
-        <dd>{season.frozen ? "Frozen" : <NextRound frozen={false} compact />}</dd>
+        <dd data-text={(!season.frozen && outlook.backlog) || undefined}>
+          {season.frozen ? "Frozen" : <NextRound frozen={false} backlog={outlook.backlog} compact />}
+        </dd>
       </div>
     </dl>
   );
@@ -204,7 +220,7 @@ export default function Home() {
             <RosterMarquee />
           </Suspense>
         </LoadBoundary>
-        <LoadBoundary what="ladder stats" quiet>
+        <LoadBoundary what="ladder stats">
           <Suspense fallback={<div className={styles.stats} />}>
             <ProofStats />
           </Suspense>

@@ -1,3 +1,4 @@
+import { ContactOrganisers } from "@/components/contact-organisers";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { setEmailOptIn } from "@/features/upload/actions";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Settings" };
 
 async function SettingsContent() {
   const { bot } = await requireMyBot("/me/settings");
-  if (!bot) return <p className="muted">Your account has no bot. Contact the organisers.</p>;
+  if (!bot) return <ContactOrganisers lead="Your account has no bot." />;
   return (
     <>
       <section className={styles.panel}>

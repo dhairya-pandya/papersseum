@@ -1,3 +1,4 @@
+import { ContactOrganisers } from "@/components/contact-organisers";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Forge } from "@/components/me/forge";
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "Bot Forge" };
 
 async function ForgeContent() {
   const { bot } = await requireMyBot("/me/forge");
-  if (!bot) return <p className="muted">Your account has no bot. Contact the organisers.</p>;
+  if (!bot) return <ContactOrganisers lead="Your account has no bot." />;
   // `saved` stays null until the bots.appearance column ships (ask A1); the forge
   // then keeps the design in the browser.
   return <Forge name={bot.name} saved={null} />;

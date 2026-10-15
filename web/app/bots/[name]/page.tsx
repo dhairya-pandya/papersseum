@@ -7,9 +7,11 @@ import { EloLine } from "@/features/ladder/components/elo-line";
 import { LoadBoundary } from "@/components/load-boundary";
 import { Placeholder } from "@/components/placeholder";
 import { ProfileHero } from "@/components/profile-hero";
-import { elo, eloChange, percent, relativeTime, shortDate } from "@/features/ladder/format";
+import { EmptyState } from "@/components/ui/empty-state";
+import { elo, eloChange, nextRoundSentence, percent, rating, relativeTime, shortDate } from "@/features/ladder/format";
 import { matchHref } from "@/features/ladder/links";
-import { getBot, getBotHistory } from "@/features/ladder/queries";
+import { getBot, getBotHistory, getSeason, type BotProfile } from "@/features/ladder/queries";
+import { getRoundOutlook } from "@/features/ladder/round-outlook";
 import { callRpc } from "@/lib/server/rpc";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,6 +24,18 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
       <div className="stat-value">{value}</div>
     </div>
   );
+}
+
+// What a bot with no matches does next. Banned and inactive bots don't play, so no clock time.
+async function NoMatches({ bot }: { bot: BotProfile }) {
+  let body: string;
+  if (bot.banned) body = "Banned bots don't play.";
+  else if (bot.activeVersion === null) body = "It plays once a version passes its check.";
+  else {
+    const season = await getSeason().catch(() => null);
+    body = nextRoundSentence(await getRoundOutlook(season?.frozen ?? false));
+  }
+  return <EmptyState title="No matches yet" body={body} />;
 }
 
 async function BotContent({ params }: { params: PageProps<"/bots/[name]">["params"] }) {
@@ -39,6 +53,8 @@ async function BotContent({ params }: { params: PageProps<"/bots/[name]">["param
     notFound();
   }
   const history = await getBotHistory(bot.id, 100);
+  // Same as the leaderboard: with no games there is only the starting Elo, so no rank or rating.
+  const unrated = bot.games === 0;
 
   const chronological = [...history].reverse();
   const series = chronological.length
@@ -47,7 +63,7 @@ async function BotContent({ params }: { params: PageProps<"/bots/[name]">["param
 
   return (
     <>
-      <ProfileHero name={bot.name} rank={bot.rank}>
+      <ProfileHero name={bot.name} rank={unrated ? null : bot.rank}>
         {bot.isHouse ? "House bot" : `Owned by ${bot.owner ?? "a deleted account"}`}
         {bot.activeVersion && bot.activeSince && ` · version ${bot.activeVersion}, active since ${shortDate(bot.activeSince)}`}
       </ProfileHero>
@@ -57,22 +73,26 @@ async function BotContent({ params }: { params: PageProps<"/bots/[name]">["param
       {bot.banned && <p className="notice" style={{ marginTop: 16 }}>This bot is banned.</p>}
 
       <div className="stats">
-        <Stat label="Rank" value={bot.rank ?? "n/a"} />
-        <Stat label="Rating" value={elo(bot.rating)} />
+        <Stat label="Rank" value={unrated ? "-" : bot.rank ?? "n/a"} />
+        <Stat label="Rating" value={rating(bot.rating, bot.games)} />
         <Stat
           label="Elo"
           value={
-            <>
-              {elo(bot.elo)}{" "}
-              {bot.sigma !== null && <span className="muted" style={{ fontSize: 14, fontWeight: 400 }}>± {elo(bot.sigma)}</span>}
-            </>
+            unrated ? "-" : (
+              <>
+                {elo(bot.elo)}{" "}
+                {bot.sigma !== null && <span className="muted" style={{ fontSize: 14, fontWeight: 400 }}>± {elo(bot.sigma)}</span>}
+              </>
+            )
           }
         />
         <Stat label="Games" value={bot.games} />
       </div>
 
       {history.length === 0 ? (
-        <p className="muted">No matches yet.</p>
+        <Suspense fallback={<Placeholder lines={3} />}>
+          <NoMatches bot={bot} />
+        </Suspense>
       ) : (
         <>
           <h2>{`Elo over ${history.length} ${history.length === 1 ? "match" : "matches"}`}</h2>

@@ -10,8 +10,10 @@ import { requireMyBot } from "@/lib/me";
 import { getProfileHandle } from "@/features/ladder/queries";
 import { safeNext } from "@/features/auth/redirect";
 import styles from "./welcome.module.css";
+import { ISSUES_URL } from "@/components/contact-organisers";
 
 export const metadata: Metadata = { title: "Welcome", robots: { index: false } };
+
 
 // First sign-in only (the auth callback sends new accounts here). FigJam Flow 1 and the
 // Identity stickies: show the public name before anything else is public, offer the one
@@ -27,7 +29,14 @@ async function WelcomeContent({ searchParams }: { searchParams: PageProps<"/welc
   const params = await searchParams;
   const next = safeNext(typeof params.next === "string" ? params.next : undefined);
   const { userId, bot } = await requireMyBot("/welcome");
-  if (!bot) return <p className="muted">Your account has no bot. Contact the organisers.</p>;
+  if (!bot) {
+    return (
+      <p className="muted">
+        Your account has no bot. To get one set up,{" "}
+        <a href={ISSUES_URL} target="_blank" rel="noreferrer">open an issue on GitHub</a>.
+      </p>
+    );
+  }
   const handle = await getProfileHandle(userId).catch(() => null);
   const genome = characterFor({ name: bot.name });
   const accent = signatureColor(genome);

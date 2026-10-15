@@ -21,7 +21,7 @@ export function LeaderboardPodium({ rows }: { rows: LeaderRow[] }) {
             <Link href={botHref(r.name)} className={styles.card}>
               <BotCharacter genome={g} size={place === 1 ? 112 : 84} accent={signatureColor(g)} state="idle" label={r.name} />
               <span className={styles.rank}>{place}</span>
-              <strong>{r.name}</strong>
+              <strong title={r.name}>{r.name}</strong>
               <span className={styles.rating}>{elo(r.rating)}</span>
             </Link>
           </li>

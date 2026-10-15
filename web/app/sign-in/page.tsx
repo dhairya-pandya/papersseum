@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SignInButton } from "@/features/auth/components/sign-in-button";
 import { StatePage } from "@/components/state-page";
+import { Skeleton } from "@/components/ui/skeleton";
 import { signInErrorMessage } from "@/features/auth/auth-errors";
 import { getSeason } from "@/features/ladder/queries";
 import { safeNext } from "@/features/auth/redirect";
@@ -52,7 +53,7 @@ export default function SignInPage(props: PageProps<"/sign-in">) {
   return (
     <StatePage seed="welcome" title="Sign in to enter the arena.">
       <p>One Google account, one bot. Upload a Python agent and it starts playing in the next round.</p>
-      <Suspense fallback={null}>
+      <Suspense fallback={<Skeleton rows={2} label="Loading sign-in" />}>
         <SignInPanel searchParams={props.searchParams} />
       </Suspense>
     </StatePage>

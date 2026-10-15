@@ -1,6 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { intervalMinutes } from "@/features/ladder/format";
+import { sortLadder } from "@/features/ladder/ladder-order";
 import type { Database } from "@/lib/supabase/database.types";
 import type { SeasonDates } from "@/lib/season-phase";
 import type { SeatRow } from "@/lib/stats/scorecards";
@@ -92,14 +94,23 @@ export type LeaderRow = {
   sigma: number;
   games: number;
   version: number | null;
+  activeSince: string | null;
 };
 
+// Ties (equal rank) go to more games, then the older bot, then name. The database orders the
+// same way so a `limit` cuts at the right row; sortLadder keeps it true whatever the driver does.
 export async function getLeaderboard(limit?: number): Promise<LeaderRow[]> {
   const supabase = await createClient();
-  let query = supabase.from("leaderboard").select("*").order("rank").order("name");
+  let query = supabase
+    .from("leaderboard")
+    .select("*")
+    .order("rank")
+    .order("games", { ascending: false })
+    .order("active_since", { ascending: true, nullsFirst: false })
+    .order("name");
   if (limit) query = query.limit(limit);
   const rows = check("the leaderboard", await query);
-  return rows.map((r) => ({
+  return sortLadder(rows.map((r) => ({
     rank: r.rank ?? 0,
     botId: r.bot_id!,
     name: r.name!,
@@ -110,7 +121,8 @@ export async function getLeaderboard(limit?: number): Promise<LeaderRow[]> {
     sigma: r.sigma ?? 0,
     games: r.games ?? 0,
     version: r.active_version,
-  }));
+    activeSince: r.active_since,
+  })));
 }
 
 export async function getLadderStats(): Promise<{ bots: number; matches: number }> {
@@ -192,6 +204,8 @@ export type SeatResult = {
   crashed: boolean | null;
   eloBefore: number | null;
   eloAfter: number | null;
+  version: number | null;
+  banned: boolean;
 };
 
 export type MatchDetail = {
@@ -213,11 +227,12 @@ export async function getMatch(id: number): Promise<MatchDetail | null> {
     "this match",
     await supabase
       .from("matches")
-      .select("id, round_id, seed, status, error, replay_path, created_at, started_at, finished_at, match_players(slot, placement, coverage, deaths, strikes, crashed, elo_before, elo_after, bots(name, is_house))")
+      .select("id, round_id, seed, status, error, replay_path, created_at, started_at, finished_at, match_players(slot, submission_id, placement, coverage, deaths, strikes, crashed, elo_before, elo_after, bots(name, is_house, banned))")
       .eq("id", id)
       .maybeSingle(),
   );
   if (!m) return null;
+  const versions = await seatVersions(m.match_players.map((p) => p.submission_id));
   return {
     id: m.id,
     roundId: m.round_id,
@@ -240,9 +255,28 @@ export async function getMatch(id: number): Promise<MatchDetail | null> {
         crashed: p.crashed,
         eloBefore: p.elo_before,
         eloAfter: p.elo_after,
+        version: p.submission_id ? (versions.get(p.submission_id) ?? null) : null,
+        banned: !!p.bots?.banned,
       }))
       .sort((a, b) => (a.placement ?? 9) - (b.placement ?? 9) || a.slot - b.slot),
   };
+}
+
+// The version each seat played. Row-level security hides other players'
+// submissions (anon can't read the table at all), so this reads only the
+// version numbers with the server key; bots.active_version is public already.
+// A failure here leaves the versions blank rather than failing the page.
+async function seatVersions(ids: (string | null)[]): Promise<Map<string, number>> {
+  const wanted = ids.filter((id): id is string => !!id);
+  if (wanted.length === 0) return new Map();
+  try {
+    const { data, error } = await createAdminClient().from("submissions").select("id, version").in("id", wanted);
+    if (error) throw error;
+    return new Map(data.map((s) => [s.id, s.version]));
+  } catch (error) {
+    console.error("query failed: seat versions", error);
+    return new Map();
+  }
 }
 
 export function replayUrl(path: string): string {
@@ -369,6 +403,8 @@ function parseViolations(raw: unknown): Violation[] {
   return out;
 }
 
+export const MY_SUBMISSIONS_LIMIT = 50;
+
 export async function getMySubmissions(botId: string): Promise<MySubmission[]> {
   if (isDevBotId(botId)) return devSubmissions(botId);
   const supabase = await createClient();
@@ -379,7 +415,7 @@ export async function getMySubmissions(botId: string): Promise<MySubmission[]> {
       .select("id, version, status, error, violations, created_at")
       .eq("bot_id", botId)
       .order("version", { ascending: false })
-      .limit(50),
+      .limit(MY_SUBMISSIONS_LIMIT),
   );
   return rows.map((s) => ({
     id: s.id,
