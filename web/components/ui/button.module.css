@@ -1,0 +1,70 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  border: 0;
+  border-radius: var(--radius-2);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-smooth),
+    background-color var(--dur-fast) var(--ease-smooth),
+    box-shadow var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-fast) var(--ease-smooth);
+}
+.sm { min-height: 28px; padding: 0 var(--space-3); font-size: var(--text-xs); }
+
+.ink { background: var(--ink); color: var(--paper); }
+.ghost { background: transparent; color: var(--text); box-shadow: var(--hairline); }
+.link {
+  min-height: 0;
+  padding: var(--space-1) 0;
+  background: none;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast) var(--ease-smooth), text-decoration-color var(--dur-fast) var(--ease-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ink:hover:not([aria-disabled="true"]) { background: color-mix(in oklch, var(--ink) 82%, var(--paper)); }
+  .ghost:hover:not([aria-disabled="true"]) { background: var(--rule-soft); }
+  .link:hover:not([aria-disabled="true"]) { text-decoration-color: var(--text); }
+}
+
+.button[aria-disabled="true"] { cursor: default; }
+.button[aria-disabled="true"]:not([aria-busy="true"]) { opacity: 0.5; }
+
+/* The label stays in flow and sets the width. While pending it is only made transparent,
+   and the pending layer sits over it without adding width, so the button never resizes. */
+.stack { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.label[data-hidden] { opacity: 0; }
+.pending {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.dots {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dots { animation: dot-pulse var(--dur-loop) var(--ease-move) infinite; }
+}
+@keyframes dot-pulse { 50% { opacity: 0.3; } }
