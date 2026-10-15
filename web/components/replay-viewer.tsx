@@ -11,6 +11,8 @@ import {
   FrameStore, THEMES, applyFrame, buildColorTable, clock, headsAt, paintCells, type Theme,
 } from "@/lib/replay-format";
 import { parseResult, seatNames, verdict, verdictText, type ExpectedSeat } from "@/lib/replay-verdict";
+import { MomentList, MomentMarks } from "@/components/replay-moments";
+import { eventsFrom, keyMoments, playableCells, type ArenaEvent } from "@/lib/arena/events";
 
 export type ReplaySource = { url: string } | { bytes: Uint8Array };
 
@@ -59,6 +61,7 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
   const [frames, setFrames] = useState(0); // 0 until the header arrives
   const [available, setAvailable] = useState(0);
   const [frame, setFrame] = useState(0);
+  const [events, setEvents] = useState<ArenaEvent[]>([]); // known once every frame is computed
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [phase, setPhase] = useState<Phase>("url" in source ? { kind: "fetching" } : { kind: "loading-engine" });
@@ -113,6 +116,7 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
           storeRef.current = store;
           cellsRef.current = store.initial.slice();
           frameRef.current = 0;
+          setEvents([]);
           setNames(seatNames(m.meta.players, expected));
           setFrames(store.frames);
           setAvailable(store.available);
@@ -132,6 +136,7 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
             return;
           }
           setAvailable(store.available);
+          if (store.available >= store.frames) setEvents(keyMoments(eventsFrom(store), playableCells(store)));
           if (first && autoplay) setPlaying(true);
           break;
         }
@@ -271,15 +276,17 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
           <button type="button" className="btn-secondary" onClick={toggle}>
             {playing ? "Pause" : "Play"}
           </button>
-          <input
-            type="range"
-            className="replay-scrub"
-            min={0}
-            max={frames - 1}
-            value={frame}
-            onChange={(e) => seek(Number(e.target.value))}
-            aria-label="Match time"
-          />
+          <MomentMarks events={events} frames={frames} frame={frame} names={names} onSeek={seek}>
+            <input
+              type="range"
+              className="replay-scrub"
+              min={0}
+              max={frames - 1}
+              value={frame}
+              onChange={(e) => seek(Number(e.target.value))}
+              aria-label="Match time"
+            />
+          </MomentMarks>
           <span className="num small">
             {clock(frame)} / {clock(frames - 1)}
           </span>
@@ -292,6 +299,7 @@ function ViewerRun({ source, expected, onRetry }: Props & { onRetry: () => void 
           </span>
         </div>
       )}
+      {ready && <MomentList events={events} frame={frame} names={names} onSeek={seek} />}
       <ul className="list-plain replay-legend">
         {names.map((name, slot) => (
           <li key={slot} className="seat">

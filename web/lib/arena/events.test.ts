@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeReplay, headsAt } from "@/lib/replay-format";
-import { eventsFrom } from "./events";
+import { eventsFrom, keyMoments, playableCells } from "./events";
 
 // PSRP v1: "PSRP", version, height u16, width u16, frames u16, players u8,
 // frame 0 cells, frame 0 heads, then per frame: heads, diff count u16, diffs (index u16, value u8).
@@ -29,10 +29,17 @@ describe("arena events", () => {
     expect(headsAt(replay, 0)).toEqual([[0, 0], [9, 9]]);
     expect(headsAt(replay, 2)).toEqual([[0, 2], null]);
   });
-  it("derives one capture and one death", () => {
+  it("derives a capture, the lead it takes, and a death", () => {
     expect(eventsFrom(replay)).toEqual([
       { frame: 1, kind: "capture", slot: 0, cells: 25 },
+      { frame: 1, kind: "lead", slot: 0 },
       { frame: 2, kind: "death", slot: 1 },
     ]);
+  });
+  it("keeps knockouts and leads, and only captures of at least 4% of the arena", () => {
+    expect(playableCells(replay)).toBe(100); // 0xff is empty arena, not outside
+    const events = eventsFrom(replay);
+    expect(keyMoments(events, 100)).toEqual(events); // 25 cells clears the 20-cell floor
+    expect(keyMoments(events, 1000).map((e) => e.kind)).toEqual(["lead", "death"]); // 25 < 40
   });
 });
