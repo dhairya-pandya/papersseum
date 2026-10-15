@@ -12,7 +12,7 @@ New error codes continue the existing series (PS001 frozen, PS002 no bot, PS003 
 | PS006 | That version can't be made active (not yours, or never passed) |
 | PS007 | Only failed jobs can be requeued |
 
-After deploying, regenerate `web/lib/database.types.ts` so the one untyped cast in `web/lib/server/rpc.ts` can be removed.
+After deploying, regenerate `web/lib/supabase/database.types.ts` (moved there by #22) so the one untyped cast in `web/lib/server/rpc.ts` can be removed.
 
 ## Summary
 
@@ -147,7 +147,13 @@ begin
     return query select 'revalidating'::text;
     return;
   end if;
-  update public.bots set active_submission_id = v_sub.id where id = v_bot.id;
+  -- Same three writes complete_validation makes when a version passes.
+  update public.submissions set status = 'superseded'
+   where bot_id = v_bot.id and status = 'active' and id <> v_sub.id;
+  update public.submissions set status = 'active' where id = v_sub.id;
+  update public.bots
+     set active_submission_id = v_sub.id, active_version = v_sub.version, active_since = now()
+   where id = v_bot.id;
   return query select 'active'::text;
 end $$;
 grant execute on function public.set_active_submission(uuid) to authenticated;
@@ -308,17 +314,22 @@ Also needed, and yours to design: a way to **start** a final round (`kind = 'fin
 create function public.admin_requeue_job(p_job bigint)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
-  update public.jobs set status = 'queued', attempts = 0, lease_until = null, worker = null
+  update public.jobs
+     set status = 'queued', attempts = 0, lease_until = null, worker_id = null, finished_at = null
    where id = p_job and status = 'failed';
   if not found then raise exception 'Only failed jobs can be requeued' using errcode = 'PS007'; end if;
-  update public.matches m set status = 'queued', error = null
+  -- Undo what internal.mark_job_failed did to the match or the submission.
+  update public.matches m set status = 'queued', error = null, finished_at = null
     from public.jobs j where j.id = p_job and j.match_id = m.id;
+  update public.submissions s set status = 'pending', error = null
+    from public.jobs j where j.id = p_job and j.submission_id = s.id and s.status = 'rejected'
+     and s.error like 'Validation could not run: %';
 end $$;
 revoke all on function public.admin_requeue_job(bigint) from public, anon, authenticated;
 grant execute on function public.admin_requeue_job(bigint) to service_role;
 ```
 
-The web calls it with the secret key after checking the `admins` table. Use the real column names on `jobs`.
+The web calls it with the secret key after checking the `admins` table. Corrected on 2026-10-15 against `20261007100550_job_failures.sql`: the column is `worker_id`, and a validation job that failed for platform reasons also leaves its submission `rejected` with the "Validation could not run" prefix, so requeue puts that submission back to `pending`. Keep `last_error` so the organiser panel can still show why it failed the first time.
 
 ## A13. Environment variables
 
