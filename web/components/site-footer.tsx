@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { LoadBoundary } from "@/components/load-boundary";
 import { SubmitButton } from "@/components/submit-button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getSeason } from "@/lib/queries";
 import { getUserId } from "@/lib/supabase/server";
 
@@ -31,6 +32,9 @@ export function SiteFooter() {
             <FooterContent />
           </Suspense>
         </LoadBoundary>
+        <span style={{ marginLeft: "auto" }}>
+          <ThemeToggle />
+        </span>
       </div>
     </footer>
   );

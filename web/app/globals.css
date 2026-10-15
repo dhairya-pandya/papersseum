@@ -1,31 +1,8 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light dark;
-  --bg: #fafaf8;
-  --surface: #ffffff;
-  --text: #111111;
-  --muted: #666666;
-  --rule: #e4e4e0;
-  --rule-soft: #efefeb;
-  --up: #1f7a4d;
-  --down: #b23b2a;
-  --sans: var(--font-geist-sans), -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121212;
-    --surface: #181818;
-    --text: #e8e8e6;
-    --muted: #9a9a9a;
-    --rule: #2a2a2a;
-    --rule-soft: #222222;
-    --up: #5cc98f;
-    --down: #ef7d6b;
-  }
-}
+@import "../styles/tokens.css";
+@import "../styles/base.css";
+@import "../styles/motion.css";
 
 body {
   background: var(--bg);
@@ -109,7 +86,6 @@ main a.btn, main a.btn-secondary { text-decoration: none; }
 @media (min-width: 800px) { .hero { grid-template-columns: 1.1fr 1fr; gap: 48px; } }
 .hero-title { font-size: 40px; line-height: 1.05; letter-spacing: -0.03em; }
 @media (min-width: 640px) { .hero-title { font-size: 46px; } }
-.lede { font-size: 16px; color: var(--muted); max-width: 440px; margin: 18px 0 24px; }
 .board { border: 1px solid var(--rule); background: var(--surface); padding: 10px; }
 .board img { display: block; width: 100%; height: auto; }
 .board canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
