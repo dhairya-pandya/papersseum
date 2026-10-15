@@ -1,0 +1,145 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+}
+.head h1 {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-2);
+  box-shadow: var(--hairline);
+  background: var(--surface);
+}
+.segmented button {
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-smooth), background-color var(--dur-fast) var(--ease-smooth);
+}
+.segmented button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .segmented button:not([aria-pressed="true"]):hover {
+    color: var(--text);
+  }
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* Room above each character so hops have air. */
+.states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+.stateTile {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4) var(--space-3);
+  box-shadow: var(--hairline);
+  background: var(--surface);
+  --bot-hole: var(--surface);
+}
+.stateRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+.stateTile figcaption {
+  color: var(--muted);
+}
+
+.seeds {
+  display: grid;
+  gap: var(--space-5) var(--space-4);
+  padding-top: var(--space-4);
+}
+.seeds[data-size="96"] {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.seeds[data-size="48"] {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+}
+.seeds[data-size="24"] {
+  grid-template-columns: repeat(auto-fill, 24px);
+  gap: var(--space-4);
+}
+
+.seed {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.seed figcaption {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+}
+.name,
+.parts {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name {
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+}
+.parts {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.matrices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-6);
+}
+.matrix figcaption {
+  margin-bottom: var(--space-2);
+}
+.matrix table {
+  border-collapse: collapse;
+}
+.matrix th {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--muted);
+  text-align: left;
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+}
+.matrix td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+}
