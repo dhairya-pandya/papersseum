@@ -4,11 +4,15 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { UploadForm } from "@/app/me/upload-form";
 import { LiveRefresh } from "@/components/live-refresh";
+import { CheckProgress } from "@/components/me/check-progress";
 import { LoadBoundary } from "@/components/load-boundary";
 import { Placeholder } from "@/components/placeholder";
 import { SUBMISSION_STATUS, shortDateTime } from "@/lib/format";
+import { characterFor, signatureColor } from "@/lib/character/for-bot";
 import { botHref } from "@/lib/links";
 import { getMyBot, getMySubmissions, getSeason, type MySubmission } from "@/lib/queries";
+import { loadArenaStatus } from "@/lib/server/arena-status";
+import { loadCheckProgress } from "@/lib/server/check-progress";
 import { getUserId } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Your bot" };
@@ -50,6 +54,27 @@ function Details({ sub, banned }: { sub: MySubmission; banned: boolean }) {
   }
 }
 
+// The newest upload still being checked, with where it is in the queue (FigJam C1).
+// Either read failing falls back to what the submission row already says.
+async function CheckingCard({ sub, botName }: { sub: MySubmission; botName: string }) {
+  const [progress, arena] = await Promise.all([loadCheckProgress(sub.id), loadArenaStatus()]);
+  const p = progress.ok ? progress.data : null;
+  const genome = characterFor({ name: botName });
+  return (
+    <CheckProgress
+      version={sub.version}
+      stage={p?.stage ?? (sub.status === "pending" ? "queued" : "checking")}
+      createdAt={sub.createdAt}
+      ahead={p?.ahead ?? null}
+      attempts={p?.attempts ?? 1}
+      maxAttempts={p?.maxAttempts ?? 3}
+      workerPaused={arena.ok && arena.data.worker === "paused"}
+      genome={genome}
+      accent={signatureColor(genome)}
+    />
+  );
+}
+
 async function MyBotContent() {
   const userId = await getUserId();
   if (!userId) redirect("/sign-in?next=/me");
@@ -59,6 +84,7 @@ async function MyBotContent() {
   }
   const subs = await getMySubmissions(bot.id);
   const canUpload = !bot.banned && !season.frozen;
+  const checking = subs.find((s) => s.status === "pending" || s.status === "validating");
 
   return (
     <>
@@ -70,6 +96,12 @@ async function MyBotContent() {
             ? ` · version ${bot.activeVersion} is playing on the ladder`
             : ` · no version is playing yet${canUpload ? "; upload one below" : ""}`)}
       </p>
+
+      {checking && (
+        <Suspense fallback={null}>
+          <CheckingCard sub={checking} botName={bot.name} />
+        </Suspense>
+      )}
 
       {bot.banned ? (
         <p className="notice">This bot is banned. Contact the organisers.</p>

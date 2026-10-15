@@ -1,6 +1,7 @@
 import { devAuthEnabled, type DevPersona } from "@/lib/dev-auth";
 import type { Notification } from "@/lib/notifications";
 import type { MyBot, MySubmission } from "@/lib/queries";
+import type { CheckProgress } from "@/lib/server/check-progress";
 import type { SeatRow } from "@/lib/stats/scorecards";
 
 // Fixture data behind the dev login (lib/dev-auth.ts). Seeded, so every reload shows the
@@ -104,3 +105,11 @@ export const devNotifications = (p: DevPersona) => NOTIFICATIONS[p];
 export const isDevBotId = (id: string) => devAuthEnabled() && id in SUBMISSIONS;
 export const devSubmissions = (botId: string) => SUBMISSIONS[botId] ?? [];
 export const devHistory = (botId: string) => HISTORY[botId] ?? [];
+
+// The player's v5 is mid-check; there is no real job behind it.
+const PROGRESS: Record<string, CheckProgress> = {
+  [sub(2, 5)]: { stage: "checking", ahead: null, attempts: 1, maxAttempts: 3 },
+};
+
+export const isDevSubmissionId = (id: string) => devAuthEnabled() && Object.values(SUBMISSIONS).some((l) => l.some((s) => s.id === id));
+export const devCheckProgress = (id: string) => PROGRESS[id] ?? null;
