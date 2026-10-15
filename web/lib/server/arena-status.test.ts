@@ -41,6 +41,14 @@ describe("deriveArenaStatus", () => {
     const s = deriveArenaStatus({ ...base, queued: 60 }, new Date("2026-10-15T10:20:00Z"));
     expect(s.skipped?.reason).toBe("backlog");
   });
+  it("counts running match jobs toward the backlog, like schedule_round", () => {
+    const s = deriveArenaStatus({ ...base, queued: 59, running: 1 }, new Date("2026-10-15T10:20:00Z"));
+    expect(s.skipped?.reason).toBe("backlog");
+  });
+  it("is not a backlog skip one job under the limit", () => {
+    const s = deriveArenaStatus({ ...base, queued: 58, running: 1 }, new Date("2026-10-15T10:20:00Z"));
+    expect(s.skipped?.reason).toBe("unknown");
+  });
   it("reports no players when nobody has an active bot", () => {
     const s = deriveArenaStatus({ ...base, activePlayers: 0 }, new Date("2026-10-15T10:20:00Z"));
     expect(s.skipped?.reason).toBe("no-players");

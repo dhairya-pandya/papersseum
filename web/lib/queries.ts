@@ -370,18 +370,34 @@ export async function getMySubmissions(botId: string): Promise<MySubmission[]> {
   }));
 }
 
+// PostgREST caps a response at max_rows (1000), so long reads page with .range().
+const PAGE_SIZE = 1000;
+
+async function readAllPages<T>(
+  what: string,
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<T[]> {
+  const all: T[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const rows = check(what, await page(from, from + PAGE_SIZE - 1));
+    all.push(...rows);
+    if (rows.length < PAGE_SIZE) return all;
+  }
+}
+
 // Every finished match this bot played, with the other seats, oldest data first.
 // Feeds versionScorecards and milestones.
 export async function getSubmissionHistory(botId: string): Promise<SeatRow[]> {
   const supabase = await createClient();
-  const mine = check(
-    "this bot's matches",
-    await supabase
+  const mine = await readAllPages("this bot's matches", (from, to) =>
+    supabase
       .from("match_players")
-      .select("match_id, submission_id, placement, coverage, crashed, elo_before, elo_after, matches!inner(status, finished_at), submissions(version)")
+      .select("match_id, slot, submission_id, placement, coverage, crashed, elo_before, elo_after, matches!inner(status, finished_at), submissions(version)")
       .eq("bot_id", botId)
       .eq("matches.status", "done")
-      .order("match_id", { ascending: true }),
+      .order("match_id", { ascending: true })
+      .order("slot", { ascending: true })
+      .range(from, to),
   );
   const seats = mine.filter((r) => r.placement !== null && r.matches.finished_at !== null);
   if (seats.length === 0) return [];
@@ -389,13 +405,16 @@ export async function getSubmissionHistory(botId: string): Promise<SeatRow[]> {
   const ids = seats.map((r) => r.match_id);
   const others = new Map<number, SeatRow["opponents"]>();
   for (let i = 0; i < ids.length; i += 200) {
-    const chunk = check(
-      "the other seats in this bot's matches",
-      await supabase
+    const chunkIds = ids.slice(i, i + 200);
+    const chunk = await readAllPages("the other seats in this bot's matches", (from, to) =>
+      supabase
         .from("match_players")
-        .select("match_id, placement, bots(name, is_house)")
-        .in("match_id", ids.slice(i, i + 200))
-        .neq("bot_id", botId),
+        .select("match_id, slot, placement, bots(name, is_house)")
+        .in("match_id", chunkIds)
+        .neq("bot_id", botId)
+        .order("match_id", { ascending: true })
+        .order("slot", { ascending: true })
+        .range(from, to),
     );
     for (const o of chunk) {
       if (o.placement === null || !o.bots) continue;
@@ -429,11 +448,16 @@ type NotificationRow = {
 
 // A10: reads through my_notifications until the notifications table ships and
 // database.types.ts is regenerated; then this can select the table directly.
-export async function getNotifications(limit = 30): Promise<{ items: Notification[]; available: boolean }> {
+export async function getNotifications(limit = 30): Promise<{ items: Notification[]; available: boolean; error: string | null }> {
   const r = await callRpc<NotificationRow[] | null>(await createClient(), "my_notifications", { p_limit: limit });
-  if (!r.ok) return { items: [], available: r.reason !== "unavailable" };
+  if (!r.ok) {
+    if (r.reason === "unavailable") return { items: [], available: false, error: null };
+    console.error("notifications: read failed", r.reason, r.message);
+    return { items: [], available: true, error: "Couldn't load your inbox. Try again in a minute." };
+  }
   return {
     available: true,
+    error: null,
     items: (r.data ?? []).map((n) => ({
       id: n.id,
       kind: n.kind,

@@ -43,7 +43,7 @@ export function deriveArenaStatus(i: StatusInput, now: Date): ArenaStatus {
     const missedAt = nextBoundary(Date.parse(i.lastRoundAt));
     if (t > missedAt + ROUND_GRACE_MS) {
       const reason: SkipReason = i.frozen ? "frozen"
-        : i.queued >= i.maxBacklog ? "backlog"
+        : i.queued + i.running >= i.maxBacklog ? "backlog"
         : i.activePlayers === 0 ? "no-players"
         : "unknown";
       skipped = { reason, since: new Date(missedAt).toISOString() };
