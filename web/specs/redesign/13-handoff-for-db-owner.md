@@ -31,6 +31,8 @@ Two privacy problems in the drafts:
 4. **A10 puts `email_opt_in` on `profiles`, and `profiles` is publicly readable** (public-read policy plus a table-level anon grant). Anyone could list who opted in to email. Either put it in a new owner-only table (`notification_settings (user_id pk, email_opt_in)`), or revoke the column from `anon` and `authenticated` and read it through `set_email_opt_in` / a `my_settings()` function. The web only calls the functions, so either works for us.
 5. **A4 puts the bot's exception text in `match_players.error`, and `match_players` is anon-readable.** A traceback can include a bot's source lines. Keep `status` public. Keep `error` owner-only: revoke the column from `anon` and `authenticated`, and expose it through `my_match_errors(p_match bigint)`, which returns rows only for the caller's bot. The web will show the reason to the owner and "crashed" to everyone else.
 
+One copy dependency: `/privacy` (written upstream in #25) says "we don't email you". That's true until A10 ships with `RESEND_API_KEY` set. The same change that switches email on has to update that paragraph, or the privacy page becomes wrong.
+
 ## Asks, in the order they unlock the most
 
 | Ask | What the user gets | Web or worker side | Priority |
@@ -57,7 +59,7 @@ Numbered after doc 10. Short on purpose; tell us the names you pick.
 
 **A16. Notifications on Realtime.** The publication carries `bots`, `submissions` and `matches` only. Adding `notifications` lets the inbox count update without a refresh. Optional: the inbox polls for now.
 
-**A17. Who can sign up.** Sign-in copy says college Google accounts only, but `handle_new_user` doesn't enforce a domain, and subdomains (`cs.college.edu`) aren't decided. Decide the rule and enforce it in `handle_new_user`, so a rejected address raises an error code the sign-in page can show (we already map coded errors in `features/auth/auth-errors.ts`).
+**A17. Sign-up domain: nothing to do.** Already enforced: `handle_new_user` reads `season.allowed_email_domain` (`iiitdmj.ac.in`) and allows an exact match only, so `cs.iiitdmj.ac.in` and personal Gmail are refused. The sign-in page already turns that refusal into "Papersseum is only open to @iiitdmj.ac.in Google accounts." (`features/auth/auth-errors.ts` matches the exception text). Listed only so nobody re-opens it.
 
 **A18. A way to start the final.** Doc 10 A11 mentions it; restating because nothing can start a final today. Something like `internal.schedule_final_round(p_matches_per_bot int)`, run by an organiser, reusing `schedule_round`'s lobby code, on an on-demand VM, not spot.
 
@@ -78,7 +80,6 @@ From `15-edge-case-audit.md`, grouped by ask. Everything else on the list that t
 | A9 | Exact reason a bot skipped a round |
 | A10 | Owner notified on verdict and first match, in the inbox and by email |
 | A12 | Organiser Retry |
-| A17 | Subdomain and non-college addresses |
 | A19 | Bots over 1 MB with packed weights |
 
 ## Environment variables
