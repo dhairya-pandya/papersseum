@@ -20,8 +20,8 @@ body {
 @media (min-width: 640px) { .wrap { padding: 0 28px; } }
 main.wrap { flex: 1; padding-top: 36px; padding-bottom: 56px; }
 
-h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
-h2 { font-size: 15px; font-weight: 600; margin: 40px 0 10px; }
+h1 { font-size: 26px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+h2 { font-size: 15px; font-weight: 500; margin: 40px 0 10px; }
 main a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule); }
 main a:hover { text-decoration-color: currentColor; }
 
@@ -37,7 +37,7 @@ main a:hover { text-decoration-color: currentColor; }
 /* header and footer */
 .site-header { border-bottom: 1px solid var(--rule); }
 .site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-top: 14px; padding-bottom: 14px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; letter-spacing: -0.01em; }
 .nav { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--muted); }
 .nav a:hover, .nav a[aria-current="page"], .nav .account a { color: var(--text); }
 .site-footer { border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
@@ -74,7 +74,7 @@ main a.btn, main a.btn-secondary { text-decoration: none; }
 /* stats row */
 .stats { display: flex; flex-wrap: wrap; gap: 16px 44px; margin: 20px 0 8px; }
 .stat-label { font-size: 13px; color: var(--muted); }
-.stat-value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat-value { font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; }
 
 /* page bits */
 .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
@@ -110,7 +110,7 @@ input[type="file"] { font: inherit; font-size: 14px; max-width: 100%; }
 .replay-controls { margin-top: 12px; }
 .replay-scrub { flex: 1 1 160px; min-width: 120px; accent-color: var(--text); }
 .replay-speeds { display: inline-flex; gap: 10px; font-size: 14px; }
-.replay-speeds [aria-pressed="true"] { font-weight: 600; text-decoration: none; }
+.replay-speeds [aria-pressed="true"] { font-weight: 500; text-decoration: none; }
 .replay-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 14px; }
 .replay-legend .seat + .seat::before { content: none; }
 .replay-status { margin-top: 8px; overflow-wrap: anywhere; }

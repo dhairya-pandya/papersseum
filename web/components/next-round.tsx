@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { minutesUntil, nextRoundAt } from "@/lib/format";
 
 // Computed in the browser so a cached page never shows a stale countdown.
-export function NextRound({ frozen }: { frozen: boolean }) {
+export function NextRound({ frozen, compact = false }: { frozen: boolean; compact?: boolean }) {
   const [minutes, setMinutes] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => {
@@ -16,5 +16,5 @@ export function NextRound({ frozen }: { frozen: boolean }) {
     return () => clearInterval(id);
   }, []);
   if (frozen || minutes === null) return null;
-  return <span>next round in {minutes} min</span>;
+  return <span>{compact ? `${minutes} min` : `next round in ${minutes} min`}</span>;
 }

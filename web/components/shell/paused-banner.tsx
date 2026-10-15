@@ -16,6 +16,7 @@ export function bannerFor(status: StatusBody): string | null {
 
 export function PausedBanner() {
   const [status, setStatus] = useState<StatusBody>(null);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -39,12 +40,15 @@ export function PausedBanner() {
   }, []);
 
   const text = bannerFor(status);
-  if (!text) return null;
+  if (!text || dismissed) return null;
   return (
     <div className={styles.banner} role="status">
       <div className="wrap">
         <span className={styles.dot} aria-hidden />
         {text} <a href="/status">Status</a>
+        <button type="button" className={styles.close} onClick={() => setDismissed(true)} aria-label="Hide this notice">
+          ×
+        </button>
       </div>
     </div>
   );

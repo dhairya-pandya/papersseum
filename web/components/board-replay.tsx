@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import stage from "@/components/arena/arena-stage.module.css";
+import { ArenaHud, type Hud } from "@/components/arena/arena-hud";
 import { HeadOverlay } from "@/components/arena/head-overlay";
+import { eventsFrom, type ArenaEvent } from "@/lib/arena/events";
 import { currentBoardTheme, onBoardThemeChange } from "@/lib/arena/board-theme";
 import {
-  THEMES, applyFrame, buildColorTable, decodeReplay, headsAt, paintCells, type Replay, type Theme,
+  OUTSIDE, THEMES, applyFrame, buildColorTable, decodeReplay, headsAt, paintCells, type Replay, type Theme,
 } from "@/lib/replay-format";
 
 // The baseline bots make_replay.py plays in the recorded home match, by seat.
@@ -29,6 +31,8 @@ export function BoardReplay() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [board, setBoard] = useState<{ width: number; height: number; heads: Heads } | null>(null);
+  const [hud, setHud] = useState<Hud | null>(null);
+  const [events, setEvents] = useState<ArenaEvent[]>([]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -64,6 +68,15 @@ export function BoardReplay() {
           const heads = headsAt(replay, frame);
           for (const head of heads) if (head) ctx.fillRect(head[1] - 1, head[0] - 1, 3, 3);
           setBoard({ width: replay.width, height: replay.height, heads });
+          const owned = new Array<number>(replay.players).fill(0);
+          let playable = 0;
+          for (const v of cells) {
+            if (v === OUTSIDE) continue;
+            playable++;
+            const o = v & 15;
+            if (o < replay.players) owned[o]++;
+          }
+          setHud({ frame, frames: replay.frames, coverage: owned.map((n) => (playable ? n / playable : 0)) });
         };
 
         const tick = (now: number) => {
@@ -121,6 +134,7 @@ export function BoardReplay() {
           }),
         );
 
+        setEvents(eventsFrom(replay));
         draw();
         setReady(true);
         play();
@@ -165,6 +179,7 @@ export function BoardReplay() {
         aria-label="A recorded Papersseum match replaying: five players' territories in an arena"
       />
       {ready && board && <HeadOverlay width={board.width} height={board.height} heads={board.heads} names={HOME_SEATS} />}
+      {ready && hud && <ArenaHud hud={hud} events={events} names={HOME_SEATS} />}
     </div>
   );
 }
