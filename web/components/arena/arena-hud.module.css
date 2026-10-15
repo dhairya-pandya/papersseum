@@ -1,22 +1,5 @@
 .hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--mono); font-size: 11px; color: var(--text); }
 
-.clock {
-  position: absolute; left: 0; top: 0; display: flex; align-items: baseline; gap: 6px;
-  padding: 6px 10px 8px; background: var(--text); color: var(--bg); text-transform: uppercase;
-}
-.clock b { font-family: var(--font-pixel); font-size: 18px; font-weight: 400; line-height: 1; }
-.clock span { opacity: 0.6; }
-.clock i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--slot-0); transform-origin: left; }
-.rec { width: 7px; height: 7px; background: var(--slot-0); opacity: 1 !important; align-self: center; animation: rec 1s steps(2, jump-none) infinite; }
-@keyframes rec { 50% { opacity: 0.15; } }
-
-.feed { position: absolute; right: 0; top: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.feed li {
-  padding: 4px 8px; background: var(--bg); border: 1px solid var(--c); border-left-width: 4px; white-space: nowrap;
-  animation: feedIn var(--dur-moderate) var(--ease-swing) both;
-}
-.feed b { font-family: var(--font-pixel); font-weight: 400; color: var(--c); }
-@keyframes feedIn { from { transform: translateX(16px); opacity: 0; } }
 
 .leader { position: absolute; left: 0; bottom: 14px; display: flex; gap: 8px; align-items: center; }
 .leader div { display: flex; flex-direction: column; line-height: 1.2; }
@@ -27,9 +10,8 @@
 .bar span { height: 100%; transition: width 100ms linear; }
 
 @media (max-width: 520px) {
-  .feed, .leader { display: none; }
+  .leader { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rec, .feed li { animation: none; }
   .bar span { transition: none; }
 }
