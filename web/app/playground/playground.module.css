@@ -1,0 +1,16 @@
+.page { display: grid; gap: var(--space-8); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-4); }
+.head p { margin-top: var(--space-2); }
+.tones { display: inline-flex; gap: var(--space-4); font-size: 14px; }
+.tones a { color: var(--muted); text-decoration: none; }
+.tones a[aria-current="page"] { color: var(--text); text-decoration: underline; }
+
+.item { display: grid; gap: var(--space-3); }
+.itemHead { display: flex; align-items: baseline; gap: var(--space-4); }
+.itemHead h2 { margin: 0; }
+.itemHead a { margin-left: auto; font-size: 14px; }
+.preview { width: fit-content; box-shadow: var(--hairline); }
+
+/* 1:1 export view: the artboard is wider than the page column, so it breaks out of it. */
+.solo { display: grid; gap: var(--space-4); justify-items: start; width: max-content; }
+.crumbs { margin: 0; font-size: 13px; color: var(--muted); }
